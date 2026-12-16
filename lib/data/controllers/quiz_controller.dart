@@ -122,7 +122,7 @@ class QuizController {
     required bool mini,
   }) async {
     try {
-      final r = await _dio.post(
+      final r = await _dio.put(
         '/classrooms/$classroomId/${_prefix(mini)}/$quizId/questions',
         data: {'questionIds': questionIds},
       );

@@ -29,10 +29,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   bool _isVisible = false;
 
   @override
-  Future<void> initState() async {
+  void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       maybeResumeQuiz(context, ref);
     });
 
