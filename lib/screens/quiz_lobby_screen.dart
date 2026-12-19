@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../app/app_colors.dart';
 import '../app/providers.dart';
 import '../core/network/api_exception.dart';
+import '../core/realtime/quiz_hub_client.dart';
 import '../core/widgets/app_notification.dart';
 import '../data/models/quiz.dart';
 
@@ -37,6 +38,10 @@ class _QuizLobbyScreenState extends ConsumerState<QuizLobbyScreen> {
   bool _started = false;
   bool _starting = false;
   String? _progress;
+
+  // Captured while mounted so dispose() never touches `ref`.
+  QuizHubClient? _hub;
+
   @override
   void initState() {
     super.initState();
@@ -44,7 +49,12 @@ class _QuizLobbyScreenState extends ConsumerState<QuizLobbyScreen> {
   }
 
   Future<void> _enter() async {
+    // The post-frame callback can still fire on an already-unmounted widget.
+    if (!mounted) return;
+
     final hub = ref.read(quizHubClientProvider);
+    _hub = hub;
+
     hub.on('QuizStarted', (_) => _startedEvent());
     hub.on('MiniQuizStarted', (_) => _startedEvent());
     hub.on('QuestionPushed', (_) => _startedEvent());
@@ -71,6 +81,7 @@ class _QuizLobbyScreenState extends ConsumerState<QuizLobbyScreen> {
       if (status == 'live') _startedEvent();
       if (status == 'ended') _ended();
     });
+
     try {
       if (!widget.staff) {
         await ref
@@ -152,7 +163,11 @@ class _QuizLobbyScreenState extends ConsumerState<QuizLobbyScreen> {
 
   @override
   void dispose() {
-    unawaited(ref.read(quizHubClientProvider).leave());
+    // Never use ref here — the widget is being torn down.
+    final hub = _hub;
+    if (hub != null) {
+      unawaited(hub.leave());
+    }
     super.dispose();
   }
 
@@ -231,76 +246,90 @@ class _LobbyView extends StatelessWidget {
   final QuizModel quiz;
   final VoidCallback onStart, onLeave;
 
+  static const double _padding = 24;
+
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 76,
-            height: 76,
-            decoration: BoxDecoration(
-              color: AppColor.primaryLight(context),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              started ? Icons.play_arrow_rounded : Icons.groups_rounded,
-              size: 38,
-              color: AppColor.primary(context),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final rawMinHeight = constraints.maxHeight.isFinite
+          ? constraints.maxHeight - (_padding * 2)
+          : 0.0;
+      final minHeight = rawMinHeight < 0 ? 0.0 : rawMinHeight;
+
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(_padding),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeight),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    color: AppColor.primaryLight(context),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    started ? Icons.play_arrow_rounded : Icons.groups_rounded,
+                    size: 38,
+                    color: AppColor.primary(context),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  quiz.title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.w800,
+                    color: AppColor.foreground(context),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${quiz.isMini ? 'Mini' : 'Standard'} quiz · ${quiz.questionCount} questions',
+                  style: TextStyle(color: AppColor.textSecondary(context)),
+                ),
+                const SizedBox(height: 22),
+                if (busy) const CircularProgressIndicator(),
+                if (!busy)
+                  Text(
+                    started ? 'The quiz is starting.' : state,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColor.textSecondary(context),
+                    ),
+                  ),
+                if (!busy && staff && !started) ...[
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: starting ? null : onStart,
+                    icon: const Icon(Icons.play_arrow),
+                    label: Text(starting ? 'Starting…' : 'Start quiz'),
+                  ),
+                ],
+                if (!busy && staff && started && progress != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    progress!,
+                    style: TextStyle(color: AppColor.textSecondary(context)),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: onLeave,
+                  icon: const Icon(Icons.close),
+                  label: const Text('Leave lobby'),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 20),
-          Text(
-            quiz.title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.w800,
-              color: AppColor.foreground(context),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${quiz.isMini ? 'Mini' : 'Standard'} quiz · ${quiz.questionCount} questions',
-            style: TextStyle(color: AppColor.textSecondary(context)),
-          ),
-          const SizedBox(height: 22),
-          if (busy) const CircularProgressIndicator(),
-          if (!busy)
-            Text(
-              started ? 'The quiz is starting.' : state,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 15,
-                color: AppColor.textSecondary(context),
-              ),
-            ),
-          if (!busy && staff && !started) ...[
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: starting ? null : onStart,
-              icon: const Icon(Icons.play_arrow),
-              label: Text(starting ? 'Starting…' : 'Start quiz'),
-            ),
-          ],
-          if (!busy && staff && started && progress != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              progress!,
-              style: TextStyle(color: AppColor.textSecondary(context)),
-            ),
-          ],
-          const SizedBox(height: 20),
-          OutlinedButton.icon(
-            onPressed: onLeave,
-            icon: const Icon(Icons.close),
-            label: const Text('Leave lobby'),
-          ),
-        ],
-      ),
-    ),
+        ),
+      );
+    },
   );
 }
 

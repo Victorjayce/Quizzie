@@ -45,4 +45,18 @@ class AppColor {
   static Color paleSurface(BuildContext context) => _isDark(context)
       ? Colors.white.withValues(alpha: 0.06)
       : Colors.black.withValues(alpha: 0.04);
+
+  static Color elevationSoft_1(BuildContext context) => _isDark(context)
+      ? Colors.white.withValues(alpha: 0.06)
+      : Colors.black.withValues(alpha: 0.06);
+  static Color elevationSoft_2(BuildContext context) => _isDark(context)
+      ? Colors.white.withValues(alpha: 0.10)
+      : Colors.black.withValues(alpha: 0.10);
+
+  static Color elevatedMedium_1(BuildContext context) => _isDark(context)
+      ? Colors.white.withValues(alpha: 0.08)
+      : Colors.black.withValues(alpha: 0.08);
+  static Color elevatedMedium_2(BuildContext context) => _isDark(context)
+      ? Colors.white.withValues(alpha: 0.14)
+      : Colors.black.withValues(alpha: 0.14);
 }

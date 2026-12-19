@@ -5,6 +5,7 @@ import 'package:quizzie/core/sethub.dart';
 import 'package:quizzie/core/widgets/homeskeleton.dart';
 
 import '../app/app_colors.dart';
+import '../app/app_elevation.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/app_notification.dart';
 import '../features/auth/auth_notifier.dart';
@@ -404,9 +405,9 @@ class _ActionPill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
         decoration: BoxDecoration(
-          color: Colors.transparent,
+          color: AppColor.background(context),
           borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: AppColor.border(context), width: 1.2),
+          boxShadow: AppElevation.soft(context),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
