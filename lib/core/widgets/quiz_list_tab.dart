@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
+import '../../app/app_elevation.dart';
 import '../../app/providers.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/widgets/app_dialog.dart';
@@ -237,31 +238,29 @@ class _CreateQuizButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
-      child: SizedBox(
-        width: double.infinity,
-        child: OutlinedButton.icon(
-          onPressed: onTap,
-          icon: Icon(
-            Icons.add_rounded,
-            size: 20,
-            color: AppColor.primary(context),
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColor.background(context),
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: AppElevation.soft(context),
           ),
-          label: Text(
-            'Create quiz',
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: AppColor.primary(context),
-            ),
-          ),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColor.primary(context),
-            side: BorderSide(
-              color: AppColor.primary(context).withValues(alpha: 0.3),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'Create quiz',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColor.primary(context),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -379,12 +378,12 @@ class _QuizCard extends ConsumerWidget {
     final isDraftOrLobby = status == 'draft' || status == 'lobby';
     final showMenu = canManage && isDraftOrLobby;
 
-    return Card(
-      color: AppColor.cardBackground(context),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
+    return Container(
+      margin: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColor.background(context),
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppColor.border(context)),
+        boxShadow: AppElevation.soft(context),
       ),
       child: Padding(
         padding: const EdgeInsets.all(15),

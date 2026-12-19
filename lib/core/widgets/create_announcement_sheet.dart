@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../../app/app_colors.dart';
+import '../../app/app_elevation.dart';
 import '../../core/widgets/app_notification.dart';
 import '../../features/classrooms/announcements_notifier.dart';
 
@@ -183,30 +184,35 @@ class _CreateAnnouncementSheetState
               ),
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              maxLines: 4,
-              minLines: 3,
-              style: TextStyle(color: AppColor.foreground(context)),
-              decoration: InputDecoration(
-                hintText: 'Share updates... (optional if attaching a document)',
-                hintStyle: TextStyle(color: AppColor.textSecondary(context)),
-                filled: true,
-                fillColor: AppColor.background(context),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColor.border(context)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColor.border(context)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: AppColor.primary(context),
-                    width: 2,
+            Container(
+              decoration: BoxDecoration(
+                color: AppColor.background(context),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: AppElevation.soft(context),
+              ),
+              child: TextField(
+                controller: _controller,
+                autofocus: true,
+                maxLines: 4,
+                minLines: 3,
+                style: TextStyle(color: AppColor.foreground(context)),
+                decoration: InputDecoration(
+                  hintText:
+                      'Share updates... (optional if attaching a document)',
+                  hintStyle: TextStyle(color: AppColor.textSecondary(context)),
+                  filled: false,
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: AppColor.primary(context),
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
@@ -234,13 +240,23 @@ class _CreateAnnouncementSheetState
             const SizedBox(height: 16),
             Row(
               children: [
-                OutlinedButton.icon(
-                  onPressed: _isSubmitting ? null : _pickFiles,
-                  icon: const Icon(Icons.attach_file),
-                  label: const Text('Attach'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColor.primary(context),
-                    side: BorderSide(color: AppColor.border(context)),
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColor.background(context),
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: AppElevation.soft(context),
+                  ),
+                  child: OutlinedButton.icon(
+                    onPressed: _isSubmitting ? null : _pickFiles,
+                    icon: const Icon(Icons.attach_file),
+                    label: const Text('Attach'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColor.primary(context),
+                      side: BorderSide.none,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
                 ),
                 const Spacer(),

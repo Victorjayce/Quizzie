@@ -8,6 +8,7 @@ import 'package:quizzie/core/widgets/attachment_row.dart';
 import 'package:quizzie/core/widgets/detail_skeleton.dart';
 
 import '../app/app_colors.dart';
+import '../app/app_elevation.dart';
 import '../app/providers.dart';
 import '../core/widgets/announcement_card.dart';
 import '../core/widgets/app_dialog.dart';
@@ -577,13 +578,7 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                         decoration: BoxDecoration(
                           color: AppColor.cardBackground(context),
                           borderRadius: BorderRadius.circular(32),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 24,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
+                          boxShadow: AppElevation.medium(context),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -947,9 +942,10 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
               Container(
                 padding: const EdgeInsets.all(32),
                 decoration: BoxDecoration(
-                  color: AppColor.cardBackground(context),
+                  color: AppColor.background(context),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColor.border(context)),
+                  border: Border.all(color: Colors.transparent, width: 1.0),
+                  boxShadow: AppElevation.soft(context),
                 ),
                 child: Column(
                   children: [
@@ -1091,7 +1087,8 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
           decoration: BoxDecoration(
             color: AppColor.cardBackground(context),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColor.border(context)),
+            border: Border.all(color: Colors.transparent),
+            boxShadow: AppElevation.soft(context),
           ),
           child: Column(
             children: [
@@ -1210,9 +1207,13 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColor.cardBackground(context),
+                        color: AppColor.background(context),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColor.border(context)),
+                        border: Border.all(
+                          color: Colors.transparent,
+                          width: 1.0,
+                        ),
+                        boxShadow: AppElevation.soft(context),
                       ),
                       child: Row(
                         children: [
@@ -1319,9 +1320,10 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColor.cardBackground(context),
+              color: AppColor.background(context),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColor.border(context)),
+              border: Border.all(color: Colors.transparent, width: 1.0),
+              boxShadow: AppElevation.soft(context),
             ),
             child: Row(
               children: [

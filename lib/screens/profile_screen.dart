@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app/app_colors.dart';
+import '../app/app_elevation.dart';
 import '../core/network/api_exception.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/app_notification.dart';
@@ -236,12 +237,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                                         vertical: 2,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColor.primaryLight(
-                                          context,
-                                        ), // Blue background
-                                        borderRadius: BorderRadius.circular(
-                                          20,
-                                        ), // Very round
+                                        color: AppColor.primaryLight(context),
+                                        borderRadius: BorderRadius.circular(20),
                                       ),
                                       child: Text(
                                         (user.globalRole ?? 'STUDENT')
@@ -291,7 +288,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     ),
                     const SizedBox(height: 32),
 
-                    // --- Account & Security Settings (Individual Containers) ---
+                    // --- Account & Security Settings ---
                     Text(
                       'Account & Security',
                       style: TextStyle(
@@ -338,31 +335,36 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
                     const SizedBox(height: 48),
 
-                    // --- Logout Button ---
+                    // --- Logout Button (elevated, medium) ---
                     Align(
                       alignment: Alignment.centerRight,
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFE53935),
-                          side: const BorderSide(color: Color(0xFFFFCDD2)),
-                          backgroundColor: Colors.transparent, // Transparent
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 14,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              30,
-                            ), // Very round
-                          ),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: AppColor.background(context),
+                          borderRadius: BorderRadius.circular(30),
+                          boxShadow: AppElevation.medium(context),
                         ),
-                        onPressed: () => _confirmLogout(context, ref),
-                        icon: const Icon(Icons.logout_rounded, size: 20),
-                        label: const Text(
-                          'Logout',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 15,
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFFE53935),
+                            side: BorderSide.none,
+                            backgroundColor: Colors.transparent,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 14,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                          onPressed: () => _confirmLogout(context, ref),
+                          icon: const Icon(Icons.logout_rounded, size: 20),
+                          label: const Text(
+                            'Logout',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
                           ),
                         ),
                       ),
@@ -654,9 +656,9 @@ class _SettingsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.transparent, // Transparent background
-        borderRadius: BorderRadius.circular(24), // Very round edges
-        border: Border.all(color: AppColor.border(context)), // Border only
+        color: AppColor.background(context),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppElevation.soft(context),
       ),
       child: ListTile(
         onTap: onTap,
@@ -667,7 +669,7 @@ class _SettingsRow extends StatelessWidget {
           height: 44,
           decoration: BoxDecoration(
             color: AppColor.primaryLight(context),
-            shape: BoxShape.circle, // Completely circular
+            shape: BoxShape.circle,
           ),
           child: Icon(icon, size: 20, color: AppColor.primary(context)),
         ),

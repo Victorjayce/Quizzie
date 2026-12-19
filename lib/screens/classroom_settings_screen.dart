@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
 import '../app/app_colors.dart';
+import '../app/app_elevation.dart';
 import '../app/providers.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/app_notification.dart';
@@ -539,26 +540,36 @@ class _ClassroomSettingsScreenState
                   const SizedBox(height: 48),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFE53935),
-                        side: const BorderSide(color: Color(0xFFFFCDD2)),
-                        backgroundColor: Colors.transparent,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 14,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColor.background(context),
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: AppElevation.medium(context),
                       ),
-                      onPressed: () => _handleDelete(classroom),
-                      icon: const Icon(Icons.delete_forever_rounded, size: 20),
-                      label: const Text(
-                        'Delete Classroom',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFE53935),
+                          side: BorderSide.none,
+                          backgroundColor: Colors.transparent,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 14,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                        onPressed: () => _handleDelete(classroom),
+                        icon: const Icon(
+                          Icons.delete_forever_rounded,
+                          size: 20,
+                        ),
+                        label: const Text(
+                          'Delete Classroom',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
                         ),
                       ),
                     ),
@@ -590,9 +601,10 @@ class _SettingsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.transparent, // Transparent background
+        color: AppColor.background(context), // Transparent background
         borderRadius: BorderRadius.circular(24), // Very round edges
-        border: Border.all(color: AppColor.border(context)), // Border only
+        border: Border.all(color: Colors.transparent),
+        boxShadow: AppElevation.soft(context),
       ),
       child: ListTile(
         onTap: onTap,

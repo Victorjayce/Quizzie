@@ -20,13 +20,13 @@ class AppElevation {
   static List<BoxShadow> medium(BuildContext context) => [
     BoxShadow(
       color: AppColor.elevatedMedium_1(context),
-      blurRadius: 6,
-      offset: const Offset(0, 2),
+      blurRadius: 1,
+      offset: const Offset(0, 1),
     ),
     BoxShadow(
       color: AppColor.elevatedMedium_2(context),
-      blurRadius: 24,
-      offset: const Offset(0, 8),
+      blurRadius: 10,
+      offset: const Offset(0, 5),
     ),
   ];
 }

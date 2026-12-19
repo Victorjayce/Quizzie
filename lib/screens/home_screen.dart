@@ -455,9 +455,9 @@ class _ClassroomCard extends StatelessWidget {
       onTap: () => context.push('/classrooms/${room.id}'),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColor.cardBackground(context),
+          color: AppColor.background(context),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColor.border(context)),
+          boxShadow: AppElevation.soft(context),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

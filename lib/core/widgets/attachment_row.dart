@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../app/app_colors.dart';
+import '../../app/app_elevation.dart';
 import '../../app/providers.dart';
 import '../../core/widgets/app_notification.dart';
 import '../../core/widgets/image_viewer.dart';
@@ -311,7 +312,8 @@ class _AttachmentRowState extends ConsumerState<AttachmentRowWidget> {
       decoration: BoxDecoration(
         color: AppColor.background(context),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColor.border(context)),
+        border: Border.all(color: Colors.transparent),
+        boxShadow: AppElevation.soft(context),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
