@@ -7,6 +7,7 @@ import '../app/providers.dart';
 import '../core/network/api_exception.dart';
 import '../core/widgets/app_notification.dart';
 import '../data/models/quiz.dart';
+import '../data/models/topic.dart';
 import '../features/classrooms/question_bank_notifier.dart';
 
 class QuizEditorScreen extends ConsumerStatefulWidget {
@@ -93,6 +94,23 @@ class _QuizEditorScreenState extends ConsumerState<QuizEditorScreen>
   Widget _buildEditBody() {
     final quiz = widget.existing!;
     final status = quiz.status.toLowerCase();
+    if (quiz.isMini) {
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(quiz.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            Text('${quiz.questionCount} questions selected automatically'),
+            if (status == 'draft')
+              Expanded(child: _UpdateDetailsPhase(
+                classroomId: widget.classroomId, quiz: quiz, onSaved: () => setState(() {}),
+              )),
+          ],
+        ),
+      );
+    }
     final canEditMeta = status == 'draft';
     final canEditQuestions = status == 'draft' || status == 'lobby';
 
@@ -173,6 +191,10 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
   bool _immediate = true;
   DateTime? _scheduledDate;
   bool _saving = false;
+  final Set<String> _topicIds = {};
+  final _amount = TextEditingController(text: '5');
+  Future<List<TopicModel>>? _topics;
+  QuizModel? _created;
 
   static const _presets = [15, 30, 45, 60, 90, 120, 180];
 
@@ -185,6 +207,7 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
   @override
   void dispose() {
     _title.dispose();
+    _amount.dispose();
     super.dispose();
   }
 
@@ -216,6 +239,12 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final amount = int.tryParse(_amount.text.trim());
+    if (_isMini && (_topicIds.isEmpty || amount == null || amount < 1 || amount > 100)) {
+      AppNotification.show(context, message: 'Choose topics and enter 1–100 questions.',
+          type: AppNotificationType.error);
+      return;
+    }
     if (!_immediate && _scheduledDate == null) {
       AppNotification.show(
         context,
@@ -226,7 +255,7 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
     }
     setState(() => _saving = true);
     try {
-      final quiz = await ref
+      final quiz = _created ?? await ref
           .read(quizControllerProvider)
           .create(
             classroomId: widget.classroomId,
@@ -235,6 +264,17 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
             scheduledAt: _immediate ? null : _scheduledDate,
             mini: _isMini,
           );
+      _created = quiz;
+      if (_isMini) {
+        final count = await ref.read(quizControllerProvider).drawMini(
+          widget.classroomId, quiz.id, _topicIds.toList(), amount!,
+        );
+        if (!mounted) return;
+        widget.onCreated(QuizModel(id: quiz.id, title: quiz.title, status: quiz.status,
+            type: quiz.type, timeLimitSeconds: quiz.timeLimitSeconds,
+            scheduledAt: quiz.scheduledAt, questionCount: count));
+        return;
+      }
       if (!mounted) return;
       AppNotification.show(
         context,
@@ -336,6 +376,28 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
             onChanged: (v) => setState(() => _seconds = v ?? 30),
           ),
           const SizedBox(height: 24),
+          if (_isMini) ...[
+            FutureBuilder<List<TopicModel>>(
+              future: _topics ??= ref.read(questionControllerProvider).listTopics(widget.classroomId),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) return Text('Could not load topics: ${snapshot.error}');
+                if (!snapshot.hasData) return const LinearProgressIndicator();
+                return Wrap(
+                  spacing: 8,
+                  children: snapshot.data!.map((topic) => FilterChip(
+                    label: Text(topic.name),
+                    selected: _topicIds.contains(topic.id),
+                    onSelected: (selected) => setState(() {
+                      if (selected) { _topicIds.add(topic.id); } else { _topicIds.remove(topic.id); }
+                    }),
+                  )).toList(),
+                );
+              },
+            ),
+            TextFormField(controller: _amount, keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Number of questions')),
+            const SizedBox(height: 24),
+          ],
           Text(
             'Schedule',
             style: TextStyle(

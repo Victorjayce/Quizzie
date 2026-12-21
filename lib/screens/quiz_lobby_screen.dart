@@ -9,6 +9,7 @@ import '../app/providers.dart';
 import '../core/network/api_exception.dart';
 import '../core/realtime/quiz_hub_client.dart';
 import '../core/widgets/app_notification.dart';
+import '../core/widgets/app_dialog.dart';
 import '../data/models/quiz.dart';
 
 final _quizDetailProvider =
@@ -37,6 +38,7 @@ class _QuizLobbyScreenState extends ConsumerState<QuizLobbyScreen> {
   bool _busy = true;
   bool _started = false;
   bool _starting = false;
+  bool _transitioning = false;
   String? _progress;
 
   // Captured while mounted so dispose() never touches `ref`.
@@ -45,6 +47,7 @@ class _QuizLobbyScreenState extends ConsumerState<QuizLobbyScreen> {
   @override
   void initState() {
     super.initState();
+    _started = widget.staff && widget.quiz.status.toLowerCase() == 'live';
     WidgetsBinding.instance.addPostFrameCallback((_) => _enter());
   }
 
@@ -57,7 +60,6 @@ class _QuizLobbyScreenState extends ConsumerState<QuizLobbyScreen> {
 
     hub.on('QuizStarted', (_) => _startedEvent());
     hub.on('MiniQuizStarted', (_) => _startedEvent());
-    hub.on('QuestionPushed', (_) => _startedEvent());
     hub.on('QuizEnded', (_) => _ended());
     hub.on('AnswerProgress', (args) {
       if (args == null || args.isEmpty || args.first is! Map) return;
@@ -110,9 +112,10 @@ class _QuizLobbyScreenState extends ConsumerState<QuizLobbyScreen> {
   }
 
   void _startedEvent() {
-    if (!mounted) return;
+    if (!mounted || _started) return;
     setState(() => _started = true);
     if (!widget.staff) {
+      _transitioning = true;
       unawaited(
         ref.read(activeQuizStoreProvider).save(widget.classroomId, widget.quiz),
       );
@@ -161,11 +164,33 @@ class _QuizLobbyScreenState extends ConsumerState<QuizLobbyScreen> {
     }
   }
 
+  Future<void> _endQuiz() async {
+    final accepted = await AppDialog.show<bool>(
+      context: context,
+      title: 'End quiz?',
+      content: const Text('Participants will no longer be able to answer.'),
+      confirmText: 'End quiz',
+      onConfirm: () async => true,
+    );
+    if (accepted != true || !mounted) return;
+    try {
+      await ref.read(quizControllerProvider).cancel(
+        classroomId: widget.classroomId, quizId: widget.quiz.id, mini: widget.quiz.isMini,
+      );
+    } catch (e) {
+      if (mounted) {
+        AppNotification.show(context,
+          message: e is ApiException ? e.userMessage : e.toString(),
+          type: AppNotificationType.error);
+      }
+    }
+  }
+
   @override
   void dispose() {
     // Never use ref here — the widget is being torn down.
     final hub = _hub;
-    if (hub != null) {
+    if (hub != null && !_transitioning) {
       unawaited(hub.leave());
     }
     super.dispose();
@@ -182,6 +207,7 @@ class _QuizLobbyScreenState extends ConsumerState<QuizLobbyScreen> {
       staff: widget.staff,
       starting: _starting,
       onStart: _startQuiz,
+      onEnd: _endQuiz,
       onLeave: () => context.pop(),
     );
 
@@ -195,7 +221,7 @@ class _QuizLobbyScreenState extends ConsumerState<QuizLobbyScreen> {
           icon: const Icon(Icons.arrow_back),
         ),
       ),
-      body: widget.staff
+      body: widget.staff && !widget.quiz.isMini
           ? DefaultTabController(
               length: 2,
               child: Column(
@@ -238,13 +264,14 @@ class _LobbyView extends StatelessWidget {
     required this.staff,
     required this.starting,
     required this.onStart,
+    required this.onEnd,
     required this.onLeave,
   });
   final bool busy, started, staff, starting;
   final String state;
   final String? progress;
   final QuizModel quiz;
-  final VoidCallback onStart, onLeave;
+  final VoidCallback onStart, onEnd, onLeave;
 
   static const double _padding = 24;
 
@@ -318,6 +345,8 @@ class _LobbyView extends StatelessWidget {
                     style: TextStyle(color: AppColor.textSecondary(context)),
                   ),
                 ],
+                if (!busy && staff && started)
+                  OutlinedButton(onPressed: onEnd, child: const Text('End quiz')),
                 const SizedBox(height: 20),
                 OutlinedButton.icon(
                   onPressed: onLeave,

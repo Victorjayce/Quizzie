@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/app_colors.dart';
+import '../app/app_elevation.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/app_notification.dart';
 import '../data/models/question.dart';
@@ -158,17 +159,16 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen>
   Future<void> _confirmDelete(QuestionModel q) async {
     await AppDialog.show<void>(
       context: context,
-      title: 'Delete Question',
+      title: 'Deactivate question',
       content: Text(
-        'Are you sure you want to delete this question? This action '
-        'cannot be undone.',
+        'Deactivate this question? Existing quiz results will be preserved.',
         style: TextStyle(
           fontSize: 15,
           color: AppColor.textSecondary(context),
           height: 1.5,
         ),
       ),
-      confirmText: 'Delete',
+      confirmText: 'Deactivate',
       onConfirm: () async {
         try {
           await ref
@@ -177,14 +177,14 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen>
           if (!mounted) return;
           AppNotification.show(
             context,
-            message: 'Question deleted.',
+            message: 'Question deactivated.',
             type: AppNotificationType.success,
           );
         } catch (e) {
           if (context.mounted) {
             AppNotification.show(
               context,
-              message: 'Failed to delete: $e',
+              message: 'Failed to deactivate: $e',
               type: AppNotificationType.error,
             );
           }
@@ -360,10 +360,8 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen>
                                         ),
                                       ),
                                       backgroundColor: Colors.transparent,
-                                      side: BorderSide(
-                                        color: AppColor.primary(context)
-                                            .withValues(alpha: 0.3),
-                                        style: BorderStyle.solid,
+                                      side: const BorderSide(
+                                        color: Colors.transparent,
                                       ),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(20),
@@ -559,11 +557,44 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen>
     );
   }
 
+  Future<void> _renameTopic(String id, String currentName) async {
+    var name = currentName;
+    final formKey = GlobalKey<FormState>();
+    final saved = await AppDialog.show<String>(
+      context: context,
+      title: 'Edit topic',
+      formKey: formKey,
+      content: TextFormField(
+        initialValue: currentName,
+        autofocus: true,
+        maxLength: 50,
+        decoration: const InputDecoration(labelText: 'Topic Name'),
+        onChanged: (value) => name = value,
+        validator: (value) =>
+            value == null || value.trim().isEmpty ? 'Required' : null,
+      ),
+      confirmText: 'Update',
+      onConfirm: () async => name.trim(),
+    );
+    if (saved == null || saved == currentName || !mounted) return;
+    try {
+      await ref.read(questionBankProvider(widget.classroomId).notifier)
+          .renameTopic(id, saved);
+    } catch (e) {
+      if (!mounted) return;
+      AppNotification.show(context,
+        message: 'Failed to update topic: $e',
+        type: AppNotificationType.error);
+    }
+  }
+
   Widget _buildTopicChip(BuildContext context, String label, String? topicId) {
     final isSelected = _selectedTopicId == topicId;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
+      child: GestureDetector(
+        onLongPress: topicId == null ? null : () => _renameTopic(topicId, label),
+        child: ChoiceChip(
         label: Text(label),
         selected: isSelected,
         onSelected: (val) =>
@@ -574,11 +605,10 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen>
           color: isSelected ? Colors.white : AppColor.textSecondary(context),
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
         ),
-        side: BorderSide(
-          color: isSelected ? Colors.transparent : AppColor.border(context),
-        ),
+        side: const BorderSide(color: Colors.transparent),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         showCheckmark: false,
+        ),
       ),
     );
   }
@@ -610,9 +640,10 @@ class _QuestionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColor.cardBackground(context),
+        color: AppColor.background(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColor.border(context)),
+        border: Border.all(color: Colors.transparent, width: 1.0),
+        boxShadow: AppElevation.medium(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -661,7 +692,7 @@ class _QuestionCard extends StatelessWidget {
                       children: const [
                         Icon(Icons.delete_outline, size: 18, color: Colors.red),
                         SizedBox(width: 12),
-                        Text('Delete', style: TextStyle(color: Colors.red)),
+                        Text('Deactivate', style: TextStyle(color: Colors.red)),
                       ],
                     ),
                   ),
@@ -701,15 +732,9 @@ class _QuestionCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: isCorrect
-                            ? Colors.green.withValues(alpha: 0.05)
-                            : AppColor.background(context),
+                            ? Colors.green.withValues(alpha: 0.15)
+                            : AppColor.primaryLight(context),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isCorrect
-                              ? Colors.green
-                              : AppColor.border(context),
-                          width: isCorrect ? 1.5 : 1,
-                        ),
                       ),
                       child: Row(
                         children: [
@@ -719,17 +744,14 @@ class _QuestionCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: isCorrect
                                   ? Colors.green
-                                  : AppColor.border(context)
-                                        .withValues(alpha: 0.5),
+                                  : AppColor.primary(context),
                               shape: BoxShape.circle,
                             ),
                             child: Center(
                               child: Text(
                                 String.fromCharCode(65 + index),
-                                style: TextStyle(
-                                  color: isCorrect
-                                      ? Colors.white
-                                      : AppColor.textSecondary(context),
+                                style: const TextStyle(
+                                  color: Colors.white,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),

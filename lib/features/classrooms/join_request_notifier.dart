@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../data/models/join_request.dart';
+import 'classrooms_notifier.dart';
 
 class JoinRequestsNotifier extends AsyncNotifier<List<JoinRequestModel>> {
   JoinRequestsNotifier(this.classroomId);
@@ -39,9 +40,11 @@ class JoinRequestsNotifier extends AsyncNotifier<List<JoinRequestModel>> {
           classroomId: classroomId,
           requestId: requestId,
         );
-    // Optimistic: remove row locally, no full reload needed.
-    final current = state.value ?? const <JoinRequestModel>[];
-    state = AsyncData(current.where((r) => r.id != requestId).toList());
+    removeRealtime(requestId);
+    if (ref.read(classroomDetailProvider(classroomId).exists)) {
+      ref.invalidate(classroomDetailProvider(classroomId));
+    }
+    ref.invalidate(classroomsProvider);
   }
 
   Future<void> reject(String requestId) async {
@@ -49,8 +52,7 @@ class JoinRequestsNotifier extends AsyncNotifier<List<JoinRequestModel>> {
           classroomId: classroomId,
           requestId: requestId,
         );
-    final current = state.value ?? const <JoinRequestModel>[];
-    state = AsyncData(current.where((r) => r.id != requestId).toList());
+    removeRealtime(requestId);
   }
 
   Future<void> clearAll() async {

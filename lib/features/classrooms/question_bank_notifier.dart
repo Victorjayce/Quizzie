@@ -106,11 +106,11 @@ class QuestionBankNotifier extends AsyncNotifier<QuestionBankState> {
   }
 
   Future<void> deleteQuestion(QuestionModel question) async {
-    await ref.read(questionControllerProvider).deleteQuestion(
+    await ref.read(questionControllerProvider).deactivate(
       classroomId: classroomId,
       id: question.id,
     );
-    removeQuestion(question.id);
+    setQuestionStatus(question.id, 'inactive');
   }
 
   bool upsertQuestion(QuestionModel question) {
@@ -179,16 +179,28 @@ class QuestionBankNotifier extends AsyncNotifier<QuestionBankState> {
     final questions = state.questions.map((q) => q.topicId == topic.id
         ? q.copyWith(topicName: topic.name)
         : q).toList();
-    return QuestionBankState(topics: _withTopicCounts(topics, questions), questions: questions);
+    return QuestionBankState(topics: topics, questions: questions);
   }
 
   List<QuestionModel> _sortQuestions(List<QuestionModel> questions) => [...questions]
-    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    ..sort((a, b) {
+      final status = (a.status == 'active' ? 0 : 1).compareTo(b.status == 'active' ? 0 : 1);
+      return status != 0 ? status : b.createdAt.compareTo(a.createdAt);
+    });
 
-  List<TopicModel> _withTopicCounts(List<TopicModel> topics, List<QuestionModel> questions) =>
-      topics.map((topic) => topic.copyWith(
-        activeQuestionCount: questions.where((q) => q.topicId == topic.id && q.status == 'active').length,
-      )).toList();
+  List<TopicModel> _withTopicCounts(List<TopicModel> topics, List<QuestionModel> questions) {
+    final before = state.value?.questions ?? const <QuestionModel>[];
+    final delta = <String, int>{};
+    for (final q in before.where((q) => q.status == 'active' && q.topicId != null)) {
+      delta.update(q.topicId!, (v) => v - 1, ifAbsent: () => -1);
+    }
+    for (final q in questions.where((q) => q.status == 'active' && q.topicId != null)) {
+      delta.update(q.topicId!, (v) => v + 1, ifAbsent: () => 1);
+    }
+    return topics.map((t) => t.copyWith(
+      activeQuestionCount: (t.activeQuestionCount + (delta[t.id] ?? 0)).clamp(0, 1 << 30).toInt(),
+    )).toList();
+  }
 }
 
 final questionBankProvider =

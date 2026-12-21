@@ -139,8 +139,32 @@ class QuizController {
   }) async {
     try {
       await _dio.post(
-        '/classrooms/$classroomId/${_prefix(mini)}/$quizId/cancel',
+        '/classrooms/$classroomId/${_prefix(mini)}/$quizId/end',
       );
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<({String classroomId, QuizModel quiz})?> ongoing() async {
+    try {
+      final r = await _dio.get('/quizzes/ongoing');
+      final body = Map<String, dynamic>.from(r.data as Map);
+      return (
+        classroomId: body['classroomId'] as String,
+        quiz: QuizModel.fromJson(Map<String, dynamic>.from(body['quiz'] as Map)),
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return null;
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<int> drawMini(String classroomId, String quizId, List<String> topics, int count) async {
+    try {
+      final r = await _dio.post('/classrooms/$classroomId/mini-quizzes/$quizId/draw',
+          data: {'topicIds': topics, 'count': count});
+      return (r.data['count'] as num).toInt();
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }

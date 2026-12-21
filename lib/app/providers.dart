@@ -16,11 +16,13 @@ import '../data/controllers/question_controller.dart';
 import '../data/controllers/user_controller.dart';
 import '../data/controllers/quiz_controller.dart';
 import '../data/models/attachment_row.dart';
+import '../features/auth/auth_notifier.dart';
 
 // ── Core ─────────────────────────────────────────────────────────────────────
 final tokenStoreProvider = Provider<TokenStore>((_) => TokenStore());
 final activeQuizStoreProvider = Provider<ActiveQuizStore>((_) => ActiveQuizStore());
 final classroomHubClientProvider = Provider<ClassroomHubClient>((ref) {
+  ref.watch(authProvider.select((auth) => auth.isLoading ? null : auth.value?.id));
   final client = ClassroomHubClient(ref.watch(tokenStoreProvider));
   ref.onDispose(client.dispose);
   return client;

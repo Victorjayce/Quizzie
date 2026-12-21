@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app/app_colors.dart';
+import '../app/app_elevation.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/app_notification.dart';
 import '../data/models/question.dart';
@@ -213,31 +214,42 @@ class _QuestionEditorViewState extends ConsumerState<QuestionEditorView> {
                 Row(
                   children: [
                     Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _selectedTopicId,
-                        decoration: InputDecoration(
-                          labelText: 'Topic',
-                          filled: true,
-                          fillColor: AppColor.cardBackground(context),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: AppColor.border(context),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: AppColor.background(context),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: AppElevation.soft(context),
+                        ),
+                        child: DropdownButtonFormField<String>(
+                          initialValue: _selectedTopicId,
+                          decoration: InputDecoration(
+                            labelText: 'Topic',
+                            filled: false,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(
+                                color: AppColor.primary(context),
+                                width: 2,
+                              ),
                             ),
                           ),
+                          items: topics
+                              .map(
+                                (t) => DropdownMenuItem(
+                                  value: t.id,
+                                  child: Text(t.name),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (v) =>
+                              setState(() => _selectedTopicId = v),
                         ),
-                        items: topics
-                            .map(
-                              (t) => DropdownMenuItem(
-                                value: t.id,
-                                child: Text(t.name),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (v) => setState(() => _selectedTopicId = v),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -251,26 +263,38 @@ class _QuestionEditorViewState extends ConsumerState<QuestionEditorView> {
                 const SizedBox(height: 24),
 
                 // Question text
-                TextFormField(
-                  controller: _textController,
-                  maxLines: 4,
-                  minLines: 3,
-                  decoration: InputDecoration(
-                    labelText: 'Question Text',
-                    alignLabelWithHint: true,
-                    filled: true,
-                    fillColor: AppColor.cardBackground(context),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(color: AppColor.border(context)),
-                    ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColor.background(context),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppElevation.soft(context),
                   ),
-                  validator: (v) => v == null || v.trim().isEmpty
-                      ? 'Question text required'
-                      : null,
+                  child: TextFormField(
+                    controller: _textController,
+                    maxLines: 4,
+                    minLines: 3,
+                    decoration: InputDecoration(
+                      labelText: 'Question Text',
+                      alignLabelWithHint: true,
+                      filled: false,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: AppColor.primary(context),
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                    validator: (v) => v == null || v.trim().isEmpty
+                        ? 'Question text required'
+                        : null,
+                  ),
                 ),
                 const SizedBox(height: 32),
 
@@ -305,35 +329,47 @@ class _QuestionEditorViewState extends ConsumerState<QuestionEditorView> {
                                 : Icons.radio_button_unchecked,
                             color: i == _correctIndex
                                 ? Colors.green
-                                : AppColor.textSecondary(context),
+                                : AppColor.primary(context),
                             size: 28,
                           ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: TextFormField(
-                          controller: _optionControllers[i],
-                          decoration: InputDecoration(
-                            labelText: 'Option ${String.fromCharCode(65 + i)}',
-                            filled: true,
-                            fillColor: i == _correctIndex
-                                ? Colors.green.withValues(alpha: 0.05)
-                                : AppColor.cardBackground(context),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(
-                                color: i == _correctIndex
-                                    ? Colors.green
-                                    : AppColor.border(context),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: i == _correctIndex
+                                ? Colors.green.withValues(alpha: 0.15)
+                                : AppColor.background(context),
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: AppElevation.soft(context),
+                          ),
+                          child: TextFormField(
+                            controller: _optionControllers[i],
+                            decoration: InputDecoration(
+                              labelText:
+                                  'Option ${String.fromCharCode(65 + i)}',
+                              filled: false,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 14,
+                              ),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(
+                                  color: i == _correctIndex
+                                      ? Colors.green
+                                      : AppColor.primary(context),
+                                  width: 2,
+                                ),
                               ),
                             ),
+                            validator: (v) => v == null || v.trim().isEmpty
+                                ? 'Required'
+                                : null,
                           ),
-                          validator: (v) =>
-                              v == null || v.trim().isEmpty ? 'Required' : null,
                         ),
                       ),
                     ],

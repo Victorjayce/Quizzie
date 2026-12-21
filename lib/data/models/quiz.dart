@@ -28,14 +28,37 @@ class QuizQuestionPayload {
 }
 
 class QuizSessionState {
-  final String quizId,status;
-  final int questionIndex,questionCount;
-  final bool isCompleted,answerAccepted;
+  final String quizId, status;
+  final int questionIndex, questionCount;
+  final bool isCompleted, answerAccepted;
   final DateTime? completedAt;
   final QuizQuestionPayload? question;
   final int? selectedIndex;
-  const QuizSessionState({required this.quizId,required this.status,required this.questionIndex,required this.questionCount,required this.isCompleted,required this.answerAccepted,this.completedAt,this.question,this.selectedIndex});
-  factory QuizSessionState.fromJson(Map<String,dynamic> j){final q=j['question'];return QuizSessionState(quizId:j['quizId'] as String? ?? '',status:(j['status']??'Lobby').toString(),questionIndex:(j['questionIndex'] as num?)?.toInt() ?? 0,questionCount:(j['questionCount'] as num?)?.toInt() ?? 0,isCompleted:j['isCompleted'] as bool? ?? false,answerAccepted:j['answerAccepted'] as bool? ?? false,completedAt:DateTime.tryParse(j['completedAt'] as String? ?? '')?.toLocal(),question:q is Map<String,dynamic>?QuizQuestionPayload.fromJson(q):null,selectedIndex:(j['selectedIndex'] as num?)?.toInt());}
+  final List<({String questionId, int index, int? selectedIndex})> answers;
+  const QuizSessionState({required this.quizId, required this.status,
+    required this.questionIndex, required this.questionCount,
+    required this.isCompleted, required this.answerAccepted,
+    this.completedAt, this.question, this.selectedIndex, this.answers = const []});
+
+  factory QuizSessionState.fromJson(Map<String, dynamic> j) {
+    final q = j['question'];
+    return QuizSessionState(
+      quizId: j['quizId'] as String? ?? '',
+      status: (j['status'] ?? 'Lobby').toString(),
+      questionIndex: (j['questionIndex'] as num?)?.toInt() ?? 0,
+      questionCount: (j['questionCount'] as num?)?.toInt() ?? 0,
+      isCompleted: j['isCompleted'] as bool? ?? false,
+      answerAccepted: j['answerAccepted'] as bool? ?? false,
+      completedAt: DateTime.tryParse(j['completedAt'] as String? ?? '')?.toLocal(),
+      question: q is Map ? QuizQuestionPayload.fromJson(Map<String, dynamic>.from(q)) : null,
+      selectedIndex: (j['selectedIndex'] as num?)?.toInt(),
+      answers: ((j['answers'] as List?) ?? []).whereType<Map>().map((a) => (
+        questionId: a['questionId'] as String,
+        index: (a['index'] as num).toInt(),
+        selectedIndex: (a['selectedIndex'] as num?)?.toInt(),
+      )).toList(),
+    );
+  }
 }
 
 class QuizResultsModel {

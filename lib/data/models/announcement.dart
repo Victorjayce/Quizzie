@@ -84,6 +84,7 @@ class AnnouncementModel {
     bool? isRead,
     Map<String, int>? reactions,
     String? myReaction,
+    bool clearMyReaction = false,
     List<AttachmentModel>? attachments,
   }) {
     return AnnouncementModel(
@@ -96,7 +97,7 @@ class AnnouncementModel {
       isPinned: isPinned ?? this.isPinned,
       isRead: isRead ?? this.isRead,
       reactions: reactions ?? this.reactions,
-      myReaction: myReaction ?? this.myReaction,
+      myReaction: clearMyReaction ? null : myReaction ?? this.myReaction,
       attachments: attachments ?? this.attachments,
     );
   }

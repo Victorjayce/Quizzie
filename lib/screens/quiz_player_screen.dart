@@ -9,6 +9,7 @@ import '../app/providers.dart';
 import '../core/network/api_exception.dart';
 import '../core/widgets/app_notification.dart';
 import '../core/widgets/app_dialog.dart';
+import '../core/realtime/quiz_hub_client.dart';
 import '../data/models/quiz.dart';
 
 class QuizPlayerScreen extends ConsumerStatefulWidget {
@@ -28,19 +29,25 @@ class _QuizPlayerScreenState extends ConsumerState<QuizPlayerScreen> {
   int? _selected;
   bool _busy = true, _loading = false, _expired = false;
   Timer? _ticker;
+  QuizHubClient? _hub;
+  bool _fetching = false;
   int _seconds = 0;
   @override
   void initState() {
     super.initState();
     final hub = ref.read(quizHubClientProvider);
+    _hub = hub;
     hub.on('QuizEnded', (_) => _ended());
     hub.on('MiniQuizEnded', (_) => _ended());
     hub.on('QuizRejoined', _rejoined);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try { await hub.join(widget.quiz.id); } catch (_) {}
+      if (mounted) await _load();
+    });
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       final q = _state?.question;
       if (q == null || !mounted) return;
-      final left = q.endsAt.difference(DateTime.now()).inSeconds;
+      final left = (q.endsAt.difference(DateTime.now()).inMilliseconds / 1000).ceil();
       if (left != _seconds) {
         setState(() => _seconds = left.clamp(0, 999999).toInt());
       }
@@ -52,6 +59,8 @@ class _QuizPlayerScreenState extends ConsumerState<QuizPlayerScreen> {
   }
 
   Future<void> _load() async {
+    if (_fetching) return;
+    _fetching = true;
     try {
       final s = await ref
           .read(quizControllerProvider)
@@ -78,6 +87,9 @@ class _QuizPlayerScreenState extends ConsumerState<QuizPlayerScreen> {
         message: e is ApiException ? e.userMessage : e.toString(),
         type: AppNotificationType.error,
       );
+    } finally {
+      _fetching = false;
+      if (mounted) _expired = false;
     }
   }
 
@@ -99,6 +111,7 @@ class _QuizPlayerScreenState extends ConsumerState<QuizPlayerScreen> {
         setState(() {
           _state = next;
           _selected = next.selectedIndex;
+          _seconds = ((next.question?.endsAt.difference(DateTime.now()).inMilliseconds ?? 0) / 1000).ceil().clamp(0, 999999).toInt();
           _expired = false;
         });
       }
@@ -143,6 +156,8 @@ class _QuizPlayerScreenState extends ConsumerState<QuizPlayerScreen> {
   @override
   void dispose() {
     _ticker?.cancel();
+    final hub = _hub;
+    if (hub != null) unawaited(hub.leave());
     super.dispose();
   }
 

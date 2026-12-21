@@ -132,6 +132,8 @@ class AuthNotifier extends AsyncNotifier<UserProfileModel?> {
   }
 
   void _invalidateUserDataProviders() {
+    ref.invalidate(classroomHubClientProvider);
+    ref.invalidate(quizHubClientProvider);
     ref.invalidate(classroomsProvider);
     ref.invalidate(classroomDetailProvider);
     ref.invalidate(announcementsProvider);

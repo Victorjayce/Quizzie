@@ -7,8 +7,11 @@ import '../auth/auth_notifier.dart';
 
 class ClassroomsNotifier extends AsyncNotifier<List<ClassroomModel>> {
   @override
-  //remove async and delay
-  Future<List<ClassroomModel>> build(){
+  Future<List<ClassroomModel>> build() {
+    final userId = ref.watch(authProvider.select(
+      (auth) => auth.isLoading ? null : auth.value?.id,
+    ));
+    if (userId == null) return Future.value(const <ClassroomModel>[]);
     return ref.read(classroomControllerProvider).listMine();
   }
 

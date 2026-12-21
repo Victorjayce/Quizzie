@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/providers.dart';
 import 'app/router.dart';
 import 'core/sethub.dart';
+import 'core/realtime/classroom_hub_client.dart';
 import 'core/widgets/app_dialog.dart';
 import 'data/models/classroom.dart';
 import 'features/auth/auth_notifier.dart';
@@ -37,45 +38,51 @@ class QuizzieApp extends ConsumerStatefulWidget {
 }
 
 class _QuizzieAppState extends ConsumerState<QuizzieApp> {
-  bool _handlersBound = false;
+  ClassroomHubClient? _boundHub;
   String? _lastRoomSignature;
   Future<void> _hubSyncQueue = Future<void>.value();
   final Set<String> _preloadedRoomIds = {};
   String? _resumeForUser;
-  bool _rejoinHandlerBound = false;
+  String? _sessionUserId;
+  int _sessionGeneration = 0;
 
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
-    final signedIn = auth.hasValue && auth.value != null;
+    final userId = auth.isLoading ? null : auth.value?.id;
+    final signedIn = userId != null;
+    if (_sessionUserId != userId) {
+      _sessionUserId = userId;
+      _sessionGeneration++;
+      _lastRoomSignature = null;
+      _preloadedRoomIds.clear();
+      _boundHub = null;
+      _resumeForUser = null;
+      _hubSyncQueue = Future<void>.value();
+    }
     if (signedIn) {
-      if (!_rejoinHandlerBound) {
-        _rejoinHandlerBound = true;
-        ref.read(quizHubClientProvider).on('QuizRejoined', _handleQuizRejoined);
-      }
-      final userId = auth.value!.id;
       if (_resumeForUser != userId) {
         _resumeForUser = userId;
+        final generation = _sessionGeneration;
         WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _resumeActiveQuiz(),
+          (_) => _resumeActiveQuiz(generation),
         );
       }
       final rooms = ref.watch(classroomsProvider);
       ref.listen(classroomsProvider, (_, next) {
-        if (next.hasValue) _syncAndPreloadClassrooms(next.value!);
+        if (!next.isLoading && next.hasValue) _syncAndPreloadClassrooms(next.value!);
       });
       final hub = ref.read(classroomHubClientProvider);
       hub.onReconnected = () => refreshClassroomData(ref);
-      if (rooms.hasValue) _syncAndPreloadClassrooms(rooms.value!);
-      if (!_handlersBound) {
+      if (!rooms.isLoading && rooms.hasValue) _syncAndPreloadClassrooms(rooms.value!);
+      if (!identical(_boundHub, hub)) {
         bindHubHandlers(ref);
-        _handlersBound = true;
+        _boundHub = hub;
       }
     } else {
       _resumeForUser = null;
       _lastRoomSignature = null;
       _preloadedRoomIds.clear();
-      unawaited(ref.read(classroomHubClientProvider).dispose());
     }
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
@@ -122,65 +129,32 @@ class _QuizzieAppState extends ConsumerState<QuizzieApp> {
     );
   }
 
-  Future<void> _resumeActiveQuiz() async {
-    final saved = await ref.read(activeQuizStoreProvider).read();
-    if (!mounted || saved == null) return;
-    final classroomId = saved['classroomId'] as String?;
-    if (classroomId == null) return;
-    final quiz = ref.read(activeQuizStoreProvider).quizFrom(saved);
+  Future<void> _resumeActiveQuiz(int generation) async {
     try {
-      final state = await ref
-          .read(quizControllerProvider)
-          .state(classroomId, quiz.id, mini: quiz.isMini);
-      if (!mounted) return;
-      if (state.status.toLowerCase() == 'ended') {
-        await ref.read(activeQuizStoreProvider).clear();
-        ref
-            .read(routerProvider)
-            .go(
-              '/classrooms/$classroomId/quizzes/${quiz.id}/results',
-              extra: {'quiz': quiz, 'staff': false, 'allResults': false},
-            );
-      } else if (state.status.toLowerCase() == 'live') {
-        await ref.read(quizHubClientProvider).join(quiz.id, isRejoin: true);
+      final ongoing = await ref.read(quizControllerProvider).ongoing();
+      if (!mounted || generation != _sessionGeneration || ongoing == null) return;
+      final context = rootNavigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
+      final accepted = await AppDialog.show<bool>(
+        context: context,
+        title: 'Rejoin quiz?',
+        content: Text('${ongoing.quiz.title} is still running. Would you like to rejoin?'),
+        confirmText: 'Rejoin quiz',
+        onConfirm: () async => true,
+      );
+      if (accepted == true && mounted && generation == _sessionGeneration) {
+        ref.read(routerProvider).go(
+          '/classrooms/${ongoing.classroomId}/quizzes/${ongoing.quiz.id}/play',
+          extra: {'quiz': ongoing.quiz},
+        );
       }
     } catch (_) {
-      // Keep the saved attempt; a transient network failure can be retried next launch.
-    }
-  }
-
-  void _handleQuizRejoined(List<Object?>? args) async {
-    if (!mounted || args == null || args.isEmpty || args.first is! Map) return;
-    final payload = Map<String, dynamic>.from(args.first as Map);
-    if (payload['isRejoin'] != true) return;
-    final saved = await ref.read(activeQuizStoreProvider).read();
-    if (!mounted || saved == null || saved['quiz'] is! Map) return;
-    final quiz = ref.read(activeQuizStoreProvider).quizFrom(saved);
-    if (payload['quizId'] != quiz.id) return;
-    final context = rootNavigatorKey.currentContext;
-    if (context == null) return;
-    if (!context.mounted) return;
-    final accepted = await AppDialog.show<bool>(
-      context: context,
-      title: 'Rejoin quiz?',
-      content: const Text(
-        'You’re currently in an ongoing quiz session. Would you like to rejoin?',
-      ),
-      confirmText: 'Rejoin quiz',
-      onConfirm: () async => true,
-    );
-    if (accepted == true && mounted) {
-      final classroomId = saved['classroomId'] as String;
-      ref
-          .read(routerProvider)
-          .go(
-            '/classrooms/$classroomId/quizzes/${quiz.id}/play',
-            extra: {'quiz': quiz},
-          );
+      // A later login can retry if the API is unavailable.
     }
   }
 
   void _syncAndPreloadClassrooms(List<ClassroomModel> rooms) {
+    final generation = _sessionGeneration;
     final ids = rooms.map((room) => room.id).toList()..sort();
     final signature = ids.join('|');
     if (signature == _lastRoomSignature) return;
@@ -188,9 +162,25 @@ class _QuizzieAppState extends ConsumerState<QuizzieApp> {
 
     _hubSyncQueue = _hubSyncQueue
         .then((_) async {
-          if (!mounted || ref.read(authProvider).value == null) return;
+          if (!mounted || generation != _sessionGeneration ||
+              ref.read(authProvider).isLoading || ref.read(authProvider).value?.id != _sessionUserId) {
+            return;
+          }
+          final currentRooms = ref.read(classroomsProvider);
+          if (currentRooms.isLoading || !currentRooms.hasValue) {
+            if (_lastRoomSignature == signature) _lastRoomSignature = null;
+            return;
+          }
+          final currentIds = currentRooms.value!.map((room) => room.id).toList()..sort();
+          if (currentIds.join('|') != signature) {
+            if (_lastRoomSignature == signature) _lastRoomSignature = null;
+            return;
+          }
           await syncClassroomHubs(rooms, ref);
-          if (!mounted || ref.read(authProvider).value == null) return;
+          if (!mounted || generation != _sessionGeneration ||
+              ref.read(authProvider).isLoading || ref.read(authProvider).value?.id != _sessionUserId) {
+            return;
+          }
 
           final latestRooms =
               ref.read(classroomsProvider).value ?? const <ClassroomModel>[];
@@ -206,7 +196,9 @@ class _QuizzieAppState extends ConsumerState<QuizzieApp> {
           preloadClassroomData(newRooms, ref);
         })
         .catchError((Object _) {
-          if (_lastRoomSignature == signature) _lastRoomSignature = null;
+          if (generation == _sessionGeneration && _lastRoomSignature == signature) {
+            _lastRoomSignature = null;
+          }
         });
   }
 }

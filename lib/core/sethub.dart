@@ -112,6 +112,31 @@ void bindHubHandlers(WidgetRef ref) {
   final hub = ref.read(classroomHubClientProvider);
   // ignore: no_leading_underscores_for_local_identifiers
   final _currentUserId = ref.read(authProvider).value?.id;
+  hub.on('ClassroomDataChanged', (args) {
+    if (args == null || args.isEmpty || args.first is! Map) return;
+    final payload = Map<String, dynamic>.from(args.first as Map);
+    final classroomId = payload['classroomId'] as String?;
+    if (classroomId == null) return;
+    switch (payload['area']) {
+      case 'members':
+      case 'classroom':
+        if (ref.read(classroomDetailProvider(classroomId).exists)) {
+          ref.invalidate(classroomDetailProvider(classroomId));
+        }
+        ref.invalidate(classroomsProvider);
+        break;
+      case 'joinRequests':
+        if (ref.read(joinRequestsProvider(classroomId).exists)) {
+          ref.invalidate(joinRequestsProvider(classroomId));
+        }
+        break;
+      case 'questions':
+        if (ref.read(questionBankProvider(classroomId).exists)) {
+          ref.invalidate(questionBankProvider(classroomId));
+        }
+        break;
+    }
+  });
   void quizStatusNotification(List<Object?>? args, String message) {
     if (args == null || args.isEmpty || args.first is! Map) return;
     final payload = Map<String, dynamic>.from(args.first as Map);
@@ -196,11 +221,8 @@ void bindHubHandlers(WidgetRef ref) {
   });
   hub.on('ClassroomApproved', (args) {
     if (args == null || args.isEmpty || args.first is! Map) return;
-    final classroom = ClassroomModel.fromJson(
-      Map<String, dynamic>.from(args.first as Map),
-    );
-    ref.read(classroomsProvider.notifier).replaceClassroom(classroom);
-    _notify("Your request to '${classroom.name}' was accepted.");
+    ref.invalidate(classroomsProvider);
+    _notify('Your classroom join request was accepted.');
   });
   hub.on('ClassroomUpdated', (args) {
     if (args == null || args.isEmpty || args.first is! Map) return;
@@ -298,7 +320,11 @@ void bindHubHandlers(WidgetRef ref) {
         ref.read(routerProvider).go('/home');
         _notify('You no longer have access to $classroomName.');
       }
-    } else if (change == 'Unban') {
+    } else if (change == 'Unban' || change == 'Promote' || change == 'Demote') {
+      ref.invalidate(classroomsProvider);
+      if (change == 'Unban' && userId == _currentUserId) {
+        _notify('Your classroom membership was restored.');
+      }
       final detailProvider = classroomDetailProvider(classroomId);
       if (!_hasLoaded(ref, detailProvider)) return;
       Future.wait([
@@ -339,10 +365,8 @@ void bindHubHandlers(WidgetRef ref) {
   });
   hub.on('JoinRequestRejectedMember', (args) {
     if (args == null || args.isEmpty || args.first is! Map) return;
-    final classroom = ClassroomModel.fromJson(
-      Map<String, dynamic>.from(args.first as Map),
-    );
-    _notify("Your request to '${classroom.name}' was rejected.");
+    final payload = Map<String, dynamic>.from(args.first as Map);
+    _notify("Your request to '${payload['classroomName'] ?? 'the classroom'}' was rejected.");
   });
   hub.on('AnnouncementPosted', (args) {
     if (args == null || args.isEmpty || args.first is! Map) return;

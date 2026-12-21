@@ -403,6 +403,7 @@ class AnnouncementsNotifier extends AsyncNotifier<List<AnnouncementModel>> {
     final updated = original.copyWith(
       reactions: newReactions,
       myReaction: newMyReaction,
+      clearMyReaction: newMyReaction == null,
     );
     final newList = List<AnnouncementModel>.from(current);
     newList[index] = updated;

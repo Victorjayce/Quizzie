@@ -23,28 +23,6 @@ class QuizListTab extends ConsumerStatefulWidget {
 }
 
 class _QuizListTabState extends ConsumerState<QuizListTab> {
-  @override
-  void initState() {
-    super.initState();
-
-    final hub = ref.read(classroomHubClientProvider);
-    for (final event in const [
-      'QuizScheduled',
-      'QuizOpened',
-      'QuizOngoing',
-      'QuizCancelled',
-      'QuizEnded',
-      'QuizResultsPublished',
-    ]) {
-      hub.on(event, (args) {
-        if (args == null || args.isEmpty || args.first is! Map) return;
-        final p = Map<String, dynamic>.from(args.first as Map);
-        if (p['classroomId'] != widget.classroomId) return;
-        ref.invalidate(classroomQuizzesProvider(widget.classroomId));
-      });
-    }
-  }
-
   bool get _isStaff => const {
     'owner',
     'assistanttutor',

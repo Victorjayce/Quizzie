@@ -42,7 +42,7 @@ class QuizHubClient {
     _connection = c;
     c.onreconnected(({connectionId}) {
       final id = _joinedQuiz;
-      if (id != null) unawaited(c.invoke('JoinQuiz', args: [id, true]));
+      if (id != null) unawaited(c.invoke('JoinQuiz', args: [id]));
     });
     for (final e in _handlers.entries) {
       c.on(e.key, e.value);
@@ -53,7 +53,7 @@ class QuizHubClient {
   Future<void> join(String quizId, {bool isRejoin = false}) async {
     _joinedQuiz = quizId;
     await connect();
-    await _connection!.invoke('JoinQuiz', args: [quizId, isRejoin]);
+    await _connection!.invoke('JoinQuiz', args: [quizId]);
   }
 
   /// Leaves the current quiz, clears all handlers, and stops the connection.
