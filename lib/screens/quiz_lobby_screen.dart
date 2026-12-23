@@ -1,3 +1,5 @@
+import '../app/app_elevation.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -174,14 +176,20 @@ class _QuizLobbyScreenState extends ConsumerState<QuizLobbyScreen> {
     );
     if (accepted != true || !mounted) return;
     try {
-      await ref.read(quizControllerProvider).cancel(
-        classroomId: widget.classroomId, quizId: widget.quiz.id, mini: widget.quiz.isMini,
-      );
+      await ref
+          .read(quizControllerProvider)
+          .cancel(
+            classroomId: widget.classroomId,
+            quizId: widget.quiz.id,
+            mini: widget.quiz.isMini,
+          );
     } catch (e) {
       if (mounted) {
-        AppNotification.show(context,
+        AppNotification.show(
+          context,
           message: e is ApiException ? e.userMessage : e.toString(),
-          type: AppNotificationType.error);
+          type: AppNotificationType.error,
+        );
       }
     }
   }
@@ -346,7 +354,10 @@ class _LobbyView extends StatelessWidget {
                   ),
                 ],
                 if (!busy && staff && started)
-                  OutlinedButton(onPressed: onEnd, child: const Text('End quiz')),
+                  OutlinedButton(
+                    onPressed: onEnd,
+                    child: const Text('End quiz'),
+                  ),
                 const SizedBox(height: 20),
                 OutlinedButton.icon(
                   onPressed: onLeave,
@@ -406,7 +417,7 @@ class _StaffQuestionsTab extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: AppColor.cardBackground(context),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColor.border(context)),
+                boxShadow: AppElevation.soft(context),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

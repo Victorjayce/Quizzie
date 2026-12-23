@@ -1,3 +1,5 @@
+import '../../app/app_elevation.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_colors.dart';
@@ -82,12 +84,10 @@ class AnnouncementCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isPinned
-              ? AppColor.primary(context)
-              : AppColor.border(context),
-          width: isPinned ? 1.5 : 1,
-        ),
+        boxShadow: AppElevation.soft(context),
+        border: isPinned
+            ? Border.all(color: AppColor.primary(context), width: 1.5)
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

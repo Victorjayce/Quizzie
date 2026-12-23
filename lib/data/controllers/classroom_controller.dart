@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 import '../../core/constants.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/network/blob_client.dart';
@@ -28,6 +29,14 @@ class ClassroomController {
           .cast<Map<String, dynamic>>()
           .map(ClassroomModel.fromJson)
           .toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<void> markQuizzesViewed(String classroomId) async {
+    try {
+      await _dio.post('/classrooms/$classroomId/quizzes/viewed');
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }
@@ -101,10 +110,10 @@ class ClassroomController {
     required int sizeBytes,
   }) async {
     try {
-      final res = await _dio.post('/classrooms/$classroomId/image/get-url', data: {
-        'contentType': contentType,
-        'sizeBytes': sizeBytes,
-      });
+      final res = await _dio.post(
+        '/classrooms/$classroomId/image/get-url',
+        data: {'contentType': contentType, 'sizeBytes': sizeBytes},
+      );
       return UploadUrlDto.fromJson(res.data as Map<String, dynamic>);
     } on DioException catch (e) {
       throw ApiException.fromDio(e);

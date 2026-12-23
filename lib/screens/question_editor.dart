@@ -1,3 +1,5 @@
+import '../core/widgets/app_field.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -114,11 +116,13 @@ class _QuestionEditorViewState extends ConsumerState<QuestionEditorView> {
       context: context,
       title: 'New Topic',
       formKey: formKey,
-      content: TextFormField(
-        autofocus: true,
-        decoration: const InputDecoration(labelText: 'Topic Name'),
-        onChanged: (v) => name = v,
-        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+      content: AppField(
+        child: TextFormField(
+          autofocus: true,
+          decoration: AppField.decoration(context, labelText: "Topic Name"),
+          onChanged: (v) => name = v,
+          validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+        ),
       ),
       confirmText: 'Add',
       onConfirm: () async => name.trim(),

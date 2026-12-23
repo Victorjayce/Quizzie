@@ -1,3 +1,5 @@
+import '../app/app_elevation.dart';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -404,7 +406,7 @@ class _MetricCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColor.border(context)),
+        boxShadow: AppElevation.soft(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -564,7 +566,7 @@ class _HardQuestionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColor.border(context)),
+        boxShadow: AppElevation.soft(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -765,7 +767,7 @@ class _MiniStat extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.background(context),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColor.border(context)),
+        boxShadow: AppElevation.soft(context),
       ),
       child: Column(
         children: [
@@ -815,7 +817,7 @@ class _SearchSortBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColor.cardBackground(context),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColor.border(context)),
+              boxShadow: AppElevation.soft(context),
             ),
             child: TextField(
               controller: controller,
@@ -901,7 +903,7 @@ class _StudentCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColor.border(context)),
+        boxShadow: AppElevation.soft(context),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(
@@ -1077,7 +1079,7 @@ class _SmallStatChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.background(context),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColor.border(context)),
+        boxShadow: AppElevation.soft(context),
       ),
       child: Column(
         children: [
@@ -1117,7 +1119,7 @@ class _AttemptRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.background(context),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColor.border(context)),
+        boxShadow: AppElevation.soft(context),
       ),
       child: Row(
         children: [
@@ -1200,7 +1202,7 @@ class _EmptySection extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColor.border(context)),
+        boxShadow: AppElevation.soft(context),
       ),
       child: Text(
         message,

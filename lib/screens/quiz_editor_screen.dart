@@ -1,3 +1,6 @@
+import '../app/app_elevation.dart';
+import '../core/widgets/app_field.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -100,13 +103,20 @@ class _QuizEditorScreenState extends ConsumerState<QuizEditorScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(quiz.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            Text(
+              quiz.title,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Text('${quiz.questionCount} questions selected automatically'),
             if (status == 'draft')
-              Expanded(child: _UpdateDetailsPhase(
-                classroomId: widget.classroomId, quiz: quiz, onSaved: () => setState(() {}),
-              )),
+              Expanded(
+                child: _UpdateDetailsPhase(
+                  classroomId: widget.classroomId,
+                  quiz: quiz,
+                  onSaved: () => setState(() {}),
+                ),
+              ),
           ],
         ),
       );
@@ -240,9 +250,13 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final amount = int.tryParse(_amount.text.trim());
-    if (_isMini && (_topicIds.isEmpty || amount == null || amount < 1 || amount > 100)) {
-      AppNotification.show(context, message: 'Choose topics and enter 1–100 questions.',
-          type: AppNotificationType.error);
+    if (_isMini &&
+        (_topicIds.isEmpty || amount == null || amount < 1 || amount > 100)) {
+      AppNotification.show(
+        context,
+        message: 'Choose topics and enter 1–100 questions.',
+        type: AppNotificationType.error,
+      );
       return;
     }
     if (!_immediate && _scheduledDate == null) {
@@ -255,24 +269,34 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
     }
     setState(() => _saving = true);
     try {
-      final quiz = _created ?? await ref
-          .read(quizControllerProvider)
-          .create(
-            classroomId: widget.classroomId,
-            title: _title.text.trim(),
-            timeLimitSeconds: _seconds,
-            scheduledAt: _immediate ? null : _scheduledDate,
-            mini: _isMini,
-          );
+      final quiz =
+          _created ??
+          await ref
+              .read(quizControllerProvider)
+              .create(
+                classroomId: widget.classroomId,
+                title: _title.text.trim(),
+                timeLimitSeconds: _seconds,
+                scheduledAt: _immediate ? null : _scheduledDate,
+                mini: _isMini,
+              );
       _created = quiz;
       if (_isMini) {
-        final count = await ref.read(quizControllerProvider).drawMini(
-          widget.classroomId, quiz.id, _topicIds.toList(), amount!,
-        );
+        final count = await ref
+            .read(quizControllerProvider)
+            .drawMini(widget.classroomId, quiz.id, _topicIds.toList(), amount!);
         if (!mounted) return;
-        widget.onCreated(QuizModel(id: quiz.id, title: quiz.title, status: quiz.status,
-            type: quiz.type, timeLimitSeconds: quiz.timeLimitSeconds,
-            scheduledAt: quiz.scheduledAt, questionCount: count));
+        widget.onCreated(
+          QuizModel(
+            id: quiz.id,
+            title: quiz.title,
+            status: quiz.status,
+            type: quiz.type,
+            timeLimitSeconds: quiz.timeLimitSeconds,
+            scheduledAt: quiz.scheduledAt,
+            questionCount: count,
+          ),
+        );
         return;
       }
       if (!mounted) return;
@@ -335,67 +359,73 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
             ],
           ),
           const SizedBox(height: 24),
-          TextFormField(
-            controller: _title,
-            maxLength: 120,
-            decoration: InputDecoration(
-              labelText: 'Title',
-              filled: true,
-              fillColor: AppColor.cardBackground(context),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: AppColor.border(context)),
-              ),
+          AppField(
+            child: TextFormField(
+              controller: _title,
+              maxLength: 120,
+              decoration: AppField.decoration(context, labelText: "Title"),
+              validator: (v) =>
+                  v == null || v.trim().isEmpty ? 'Title is required' : null,
             ),
-            validator: (v) =>
-                v == null || v.trim().isEmpty ? 'Title is required' : null,
           ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<int>(
-            initialValue: _seconds,
-            decoration: InputDecoration(
-              labelText: 'Time per question',
-              filled: true,
-              fillColor: AppColor.cardBackground(context),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+          AppField(
+            child: DropdownButtonFormField<int>(
+              initialValue: _seconds,
+              decoration: AppField.decoration(
+                context,
+                labelText: "Time per question",
               ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: AppColor.border(context)),
-              ),
+              items: _presets
+                  .map(
+                    (s) =>
+                        DropdownMenuItem(value: s, child: Text('$s seconds')),
+                  )
+                  .toList(),
+              onChanged: (v) => setState(() => _seconds = v ?? 30),
             ),
-            items: _presets
-                .map(
-                  (s) => DropdownMenuItem(value: s, child: Text('$s seconds')),
-                )
-                .toList(),
-            onChanged: (v) => setState(() => _seconds = v ?? 30),
           ),
           const SizedBox(height: 24),
           if (_isMini) ...[
             FutureBuilder<List<TopicModel>>(
-              future: _topics ??= ref.read(questionControllerProvider).listTopics(widget.classroomId),
+              future: _topics ??= ref
+                  .read(questionControllerProvider)
+                  .listTopics(widget.classroomId),
               builder: (context, snapshot) {
-                if (snapshot.hasError) return Text('Could not load topics: ${snapshot.error}');
+                if (snapshot.hasError) {
+                  return Text('Could not load topics: ${snapshot.error}');
+                }
                 if (!snapshot.hasData) return const LinearProgressIndicator();
                 return Wrap(
                   spacing: 8,
-                  children: snapshot.data!.map((topic) => FilterChip(
-                    label: Text(topic.name),
-                    selected: _topicIds.contains(topic.id),
-                    onSelected: (selected) => setState(() {
-                      if (selected) { _topicIds.add(topic.id); } else { _topicIds.remove(topic.id); }
-                    }),
-                  )).toList(),
+                  children: snapshot.data!
+                      .map(
+                        (topic) => FilterChip(
+                          label: Text(topic.name),
+                          selected: _topicIds.contains(topic.id),
+                          onSelected: (selected) => setState(() {
+                            if (selected) {
+                              _topicIds.add(topic.id);
+                            } else {
+                              _topicIds.remove(topic.id);
+                            }
+                          }),
+                        ),
+                      )
+                      .toList(),
                 );
               },
             ),
-            TextFormField(controller: _amount, keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Number of questions')),
+            AppField(
+              child: TextFormField(
+                controller: _amount,
+                keyboardType: TextInputType.number,
+                decoration: AppField.decoration(
+                  context,
+                  labelText: "Number of questions",
+                ),
+              ),
+            ),
             const SizedBox(height: 24),
           ],
           Text(
@@ -506,12 +536,10 @@ class _TypeTile extends StatelessWidget {
                 ? AppColor.primaryLight(context)
                 : AppColor.cardBackground(context),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: selected
-                  ? AppColor.primary(context)
-                  : AppColor.border(context),
-              width: selected ? 1.5 : 1,
-            ),
+            boxShadow: AppElevation.soft(context),
+            border: selected
+                ? Border.all(color: AppColor.primary(context), width: 1.5)
+                : null,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -650,45 +678,31 @@ class _UpdateDetailsPhaseState extends ConsumerState<_UpdateDetailsPhase> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          TextFormField(
-            controller: _title,
-            maxLength: 120,
-            decoration: InputDecoration(
-              labelText: 'Title',
-              filled: true,
-              fillColor: AppColor.cardBackground(context),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: AppColor.border(context)),
-              ),
+          AppField(
+            child: TextFormField(
+              controller: _title,
+              maxLength: 120,
+              decoration: AppField.decoration(context, labelText: "Title"),
+              validator: (v) =>
+                  v == null || v.trim().isEmpty ? 'Title is required' : null,
             ),
-            validator: (v) =>
-                v == null || v.trim().isEmpty ? 'Title is required' : null,
           ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<int>(
-            initialValue: _presets.contains(_seconds) ? _seconds : 30,
-            decoration: InputDecoration(
-              labelText: 'Time per question',
-              filled: true,
-              fillColor: AppColor.cardBackground(context),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+          AppField(
+            child: DropdownButtonFormField<int>(
+              initialValue: _presets.contains(_seconds) ? _seconds : 30,
+              decoration: AppField.decoration(
+                context,
+                labelText: "Time per question",
               ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: AppColor.border(context)),
-              ),
+              items: _presets
+                  .map(
+                    (s) =>
+                        DropdownMenuItem(value: s, child: Text('$s seconds')),
+                  )
+                  .toList(),
+              onChanged: (v) => setState(() => _seconds = v ?? _seconds),
             ),
-            items: _presets
-                .map(
-                  (s) => DropdownMenuItem(value: s, child: Text('$s seconds')),
-                )
-                .toList(),
-            onChanged: (v) => setState(() => _seconds = v ?? _seconds),
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
@@ -1022,19 +1036,13 @@ class _QuestionsPhaseState extends ConsumerState<_QuestionsPhase> {
                   .toList(),
             ),
           const SizedBox(height: 12),
-          TextField(
-            controller: _countController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              labelText: 'How many questions? (leave blank for all)',
-              filled: true,
-              fillColor: AppColor.cardBackground(context),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: AppColor.border(context)),
+          AppField(
+            child: TextField(
+              controller: _countController,
+              keyboardType: TextInputType.number,
+              decoration: AppField.decoration(
+                context,
+                labelText: "How many questions? (leave blank for all)",
               ),
             ),
           ),
@@ -1185,12 +1193,10 @@ class _QuestionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.cardBackground(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: selected
-              ? AppColor.primary(context)
-              : AppColor.border(context),
-          width: selected ? 1.5 : 1,
-        ),
+        boxShadow: AppElevation.soft(context),
+        border: selected
+            ? Border.all(color: AppColor.primary(context), width: 1.5)
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

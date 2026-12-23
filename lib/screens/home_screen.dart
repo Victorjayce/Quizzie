@@ -104,7 +104,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     leadingWidth: 180,
                     leading: Padding(
                       padding: const EdgeInsets.only(
-                        left: 24,
+                        left: 7,
                         top: 5,
                         bottom: 5,
                       ),
@@ -136,7 +136,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
                     actions: [
                       Padding(
-                        padding: const EdgeInsets.only(right: 16),
+                        padding: const EdgeInsets.only(right: 7),
                         child: IconButton(
                           icon: Icon(
                             Icons.person_outline_rounded,
@@ -151,7 +151,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     bottom: PreferredSize(
                       preferredSize: const Size.fromHeight(72),
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(30, 8, 30, 16),
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -196,7 +196,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         );
                       }
                       return SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(17, 0, 17, 100),
+                        padding: const EdgeInsets.fromLTRB(5, 0, 5, 100),
                         sliver: _AnimatedClassroomSliverList(
                           classrooms: items,
                           itemBuilder: (context, room, animation) =>
@@ -288,7 +288,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         child: Container(
           padding: const EdgeInsets.all(32),
           decoration: BoxDecoration(
-            border: Border.all(color: AppColor.border(context)),
+            boxShadow: AppElevation.soft(context),
             borderRadius: BorderRadius.circular(24),
             color: AppColor.cardBackground(context).withValues(alpha: 0.5),
           ),
@@ -502,52 +502,58 @@ class _ClassroomCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF10B981),
-                              shape: BoxShape.circle,
+                  if (room.quizActivity != null ||
+                      hasUnread ||
+                      room.hasNewQuiz ||
+                      room.hasPendingRequests)
+                    Positioned(
+                      top: 5,
+                      right: 5,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.1),
+                              blurRadius: 4,
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          const Text(
-                            'Live Quiz Active',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF10B981),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF10B981),
+                                shape: BoxShape.circle,
+                              ),
                             ),
-                          ),
-                        ],
+                            if (room.quizActivity != null) ...[
+                              const SizedBox(width: 6),
+                              Text(
+                                room.quizActivity!,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF10B981),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                   Positioned(
                     bottom: 12,
-                    left: 16,
-                    right: 12,
+                    left: 5,
+                    right: 5,
                     child: Row(
                       children: [
                         Expanded(
@@ -565,17 +571,6 @@ class _ClassroomCard extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              if (hasUnread) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  width: 10,
-                                  height: 10,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF3B36D9),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ],
                             ],
                           ),
                         ),
@@ -605,7 +600,7 @@ class _ClassroomCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
               child: Row(
                 children: [
                   Icon(

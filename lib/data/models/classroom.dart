@@ -8,6 +8,9 @@ class ClassroomModel {
   final int memberCount;
   final DateTime createdAt;
   final bool hasUnread;
+  final bool hasNewQuiz;
+  final bool hasPendingRequests;
+  final String? quizActivity;
 
   const ClassroomModel({
     required this.id,
@@ -19,6 +22,9 @@ class ClassroomModel {
     required this.memberCount,
     required this.createdAt,
     this.hasUnread = false,
+    this.hasNewQuiz = false,
+    this.hasPendingRequests = false,
+    this.quizActivity,
   });
 
   factory ClassroomModel.fromJson(Map<String, dynamic> j) => ClassroomModel(
@@ -31,6 +37,9 @@ class ClassroomModel {
     memberCount: j['memberCount'] as int? ?? 0,
     createdAt: DateTime.parse(j['createdAt'] as String),
     hasUnread: j['hasUnread'] as bool? ?? false,
+    hasNewQuiz: j['hasNewQuiz'] as bool? ?? false,
+    hasPendingRequests: j['hasPendingRequests'] as bool? ?? false,
+    quizActivity: j['quizActivity'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -43,6 +52,9 @@ class ClassroomModel {
     'memberCount': memberCount,
     'createdAt': createdAt.toIso8601String(),
     'hasUnread': hasUnread,
+    'hasNewQuiz': hasNewQuiz,
+    'hasPendingRequests': hasPendingRequests,
+    'quizActivity': quizActivity,
   };
 
   ClassroomModel copyWith({
@@ -61,5 +73,8 @@ class ClassroomModel {
     memberCount: memberCount ?? this.memberCount,
     createdAt: createdAt,
     hasUnread: hasUnread ?? this.hasUnread,
+    hasNewQuiz: hasNewQuiz,
+    hasPendingRequests: hasPendingRequests,
+    quizActivity: quizActivity,
   );
 }

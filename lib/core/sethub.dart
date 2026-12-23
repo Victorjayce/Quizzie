@@ -126,6 +126,7 @@ void bindHubHandlers(WidgetRef ref) {
         ref.invalidate(classroomsProvider);
         break;
       case 'joinRequests':
+        ref.invalidate(classroomsProvider);
         if (ref.read(joinRequestsProvider(classroomId).exists)) {
           ref.invalidate(joinRequestsProvider(classroomId));
         }
@@ -143,6 +144,7 @@ void bindHubHandlers(WidgetRef ref) {
     final title = (payload['title'] as String?)?.trim();
     final quizTitle = title?.isNotEmpty == true ? title! : 'Quiz';
     final classroomId = payload['classroomId'] as String?;
+    ref.invalidate(classroomsProvider);
     if (classroomId != null) {
       ref.invalidate(classroomQuizzesProvider(classroomId));
     } else {
@@ -171,6 +173,7 @@ void bindHubHandlers(WidgetRef ref) {
     (args) => quizStatusNotification(args, 'was cancelled.'),
   );
   hub.on('QuizEnded', (args) => quizStatusNotification(args, 'has ended.'));
+  hub.on('MiniQuizStarted', (_) => ref.invalidate(classroomsProvider));
   hub.on('QuizResultsPublished', (args) {
     if (args == null || args.isEmpty || args.first is! Map) return;
     final payload = Map<String, dynamic>.from(args.first as Map);
@@ -371,6 +374,7 @@ void bindHubHandlers(WidgetRef ref) {
   hub.on('AnnouncementPosted', (args) {
     if (args == null || args.isEmpty || args.first is! Map) return;
     final dto = Map<String, dynamic>.from(args.first as Map);
+    ref.invalidate(classroomsProvider);
     final authorAnnouncement = AnnouncementModel.fromJson(
       dto,
       classroomId: dto['classroomId'] as String,
@@ -418,6 +422,7 @@ void bindHubHandlers(WidgetRef ref) {
   hub.on('AnnouncementDeleted', (args) {
     if (args == null || args.isEmpty || args.first is! Map) return;
     final payload = Map<String, dynamic>.from(args.first as Map);
+    ref.invalidate(classroomsProvider);
     final id = payload['announcementId'] as String;
     final classroomId = payload['classroomId'] as String;
     final provider = announcementsProvider(classroomId);

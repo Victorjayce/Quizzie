@@ -1,3 +1,5 @@
+import '../../app/app_elevation.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -351,7 +353,7 @@ class _JoinClassroomSheetState extends ConsumerState<JoinClassroomSheet> {
         decoration: BoxDecoration(
           color: AppColor.background(context),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColor.border(context)),
+          boxShadow: AppElevation.soft(context),
         ),
         child: Row(
           children: [

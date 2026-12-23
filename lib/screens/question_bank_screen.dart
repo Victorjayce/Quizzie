@@ -1,3 +1,5 @@
+import '../core/widgets/app_field.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -374,18 +376,21 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen>
                                               context: context,
                                               title: 'New Topic',
                                               formKey: formKey,
-                                              content: TextFormField(
-                                                autofocus: true,
-                                                decoration:
-                                                    const InputDecoration(
-                                                      labelText: 'Topic Name',
-                                                    ),
-                                                onChanged: (v) => name = v,
-                                                validator: (v) =>
-                                                    v == null ||
-                                                        v.trim().isEmpty
-                                                    ? 'Required'
-                                                    : null,
+                                              content: AppField(
+                                                child: TextFormField(
+                                                  autofocus: true,
+                                                  decoration:
+                                                      AppField.decoration(
+                                                        context,
+                                                        labelText: "Topic Name",
+                                                      ),
+                                                  onChanged: (v) => name = v,
+                                                  validator: (v) =>
+                                                      v == null ||
+                                                          v.trim().isEmpty
+                                                      ? 'Required'
+                                                      : null,
+                                                ),
                                               ),
                                               confirmText: 'Add',
                                               onConfirm: () async =>
@@ -564,27 +569,32 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen>
       context: context,
       title: 'Edit topic',
       formKey: formKey,
-      content: TextFormField(
-        initialValue: currentName,
-        autofocus: true,
-        maxLength: 50,
-        decoration: const InputDecoration(labelText: 'Topic Name'),
-        onChanged: (value) => name = value,
-        validator: (value) =>
-            value == null || value.trim().isEmpty ? 'Required' : null,
+      content: AppField(
+        child: TextFormField(
+          initialValue: currentName,
+          autofocus: true,
+          maxLength: 50,
+          decoration: AppField.decoration(context, labelText: "Topic Name"),
+          onChanged: (value) => name = value,
+          validator: (value) =>
+              value == null || value.trim().isEmpty ? 'Required' : null,
+        ),
       ),
       confirmText: 'Update',
       onConfirm: () async => name.trim(),
     );
     if (saved == null || saved == currentName || !mounted) return;
     try {
-      await ref.read(questionBankProvider(widget.classroomId).notifier)
+      await ref
+          .read(questionBankProvider(widget.classroomId).notifier)
           .renameTopic(id, saved);
     } catch (e) {
       if (!mounted) return;
-      AppNotification.show(context,
+      AppNotification.show(
+        context,
         message: 'Failed to update topic: $e',
-        type: AppNotificationType.error);
+        type: AppNotificationType.error,
+      );
     }
   }
 
@@ -593,21 +603,25 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen>
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: GestureDetector(
-        onLongPress: topicId == null ? null : () => _renameTopic(topicId, label),
+        onLongPress: topicId == null
+            ? null
+            : () => _renameTopic(topicId, label),
         child: ChoiceChip(
-        label: Text(label),
-        selected: isSelected,
-        onSelected: (val) =>
-            setState(() => _selectedTopicId = val ? topicId : null),
-        selectedColor: AppColor.primary(context),
-        backgroundColor: Colors.transparent,
-        labelStyle: TextStyle(
-          color: isSelected ? Colors.white : AppColor.textSecondary(context),
-          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-        ),
-        side: const BorderSide(color: Colors.transparent),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        showCheckmark: false,
+          label: Text(label),
+          selected: isSelected,
+          onSelected: (val) =>
+              setState(() => _selectedTopicId = val ? topicId : null),
+          selectedColor: AppColor.primary(context),
+          backgroundColor: Colors.transparent,
+          labelStyle: TextStyle(
+            color: isSelected ? Colors.white : AppColor.textSecondary(context),
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          ),
+          side: const BorderSide(color: Colors.transparent),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          showCheckmark: false,
         ),
       ),
     );

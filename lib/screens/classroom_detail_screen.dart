@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -56,6 +57,7 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
   final Set<String> _selectedAnnouncementIds = {};
   bool _isSelectingAnnouncements = false;
   bool _isDeletingAnnouncements = false;
+  bool _quizTabVisible = false;
 
   @override
   void initState() {
@@ -63,7 +65,11 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
     _tabController = TabController(length: 4, vsync: this);
     // Syncs navbar immediately during swipe
     _tabController.animation!.addListener(() {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      final visible = _activeTabIndex == 1;
+      if (visible && !_quizTabVisible) unawaited(_markQuizzesViewed());
+      _quizTabVisible = visible;
+      setState(() {});
     });
 
     _entranceController = AnimationController(
@@ -87,6 +93,15 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
         _entranceController.forward();
       }
     });
+  }
+
+  Future<void> _markQuizzesViewed() async {
+    try {
+      await ref.read(classroomControllerProvider).markQuizzesViewed(widget.classroomId);
+      if (mounted) ref.invalidate(classroomsProvider);
+    } catch (_) {
+      // The next visit can retry marking the quiz list as viewed.
+    }
   }
 
   @override

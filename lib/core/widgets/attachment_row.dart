@@ -472,7 +472,7 @@ class _AttachmentRowState extends ConsumerState<AttachmentRowWidget> {
       decoration: BoxDecoration(
         color: AppColor.background(context),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColor.border(context)),
+        boxShadow: AppElevation.soft(context),
       ),
       child: Row(
         children: [

@@ -1,3 +1,5 @@
+import '../../core/widgets/app_field.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -113,41 +115,21 @@ class _CreateClassroomSheetState extends ConsumerState<CreateClassroomSheet> {
                     style: TextStyle(color: AppColor.textSecondary(context)),
                   ),
                   const SizedBox(height: 24),
-                  TextField(
-                    controller: _nameController,
-                    autofocus: true,
-                    enabled: !_isCreating,
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.done,
-                    style: TextStyle(color: AppColor.foreground(context)),
-                    decoration: InputDecoration(
-                      labelText: 'Classroom Name',
-                      hintText: 'e.g. AP Physics C - Period 4',
-                      filled: true,
-                      fillColor: AppColor.background(context),
-                      labelStyle: TextStyle(
-                        color: AppColor.textSecondary(context),
+                  AppField(
+                    child: TextField(
+                      controller: _nameController,
+                      autofocus: true,
+                      enabled: !_isCreating,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.done,
+                      style: TextStyle(color: AppColor.foreground(context)),
+                      decoration: AppField.decoration(
+                        context,
+                        labelText: "Classroom Name",
+                        hintText: "e.g. AP Physics C - Period 4",
                       ),
-                      hintStyle: TextStyle(
-                        color: AppColor.textSecondary(context),
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColor.border(context)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColor.border(context)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(
-                          color: AppColor.primary(context),
-                          width: 2,
-                        ),
-                      ),
+                      onSubmitted: (_) => _createClassroom(),
                     ),
-                    onSubmitted: (_) => _createClassroom(),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 12),

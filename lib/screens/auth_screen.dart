@@ -1,3 +1,5 @@
+import '../core/widgets/app_field.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -654,14 +656,16 @@ class _AuthField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          autocorrect: false,
-          obscureText: obscure,
-          validator: validator,
-          style: TextStyle(color: AppColor.foreground(context)),
-          decoration: _inputDecoration(context, icon, trailing),
+        AppField(
+          child: TextFormField(
+            controller: controller,
+            keyboardType: keyboardType,
+            autocorrect: false,
+            obscureText: obscure,
+            validator: validator,
+            style: TextStyle(color: AppColor.foreground(context)),
+            decoration: _inputDecoration(context, icon, trailing),
+          ),
         ),
       ],
     );
@@ -716,14 +720,16 @@ class _SignupField extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          autocorrect: false,
-          obscureText: obscure,
-          validator: validator,
-          style: TextStyle(color: AppColor.foreground(context)),
-          decoration: _inputDecoration(context, icon, trailing),
+        AppField(
+          child: TextFormField(
+            controller: controller,
+            keyboardType: keyboardType,
+            autocorrect: false,
+            obscureText: obscure,
+            validator: validator,
+            style: TextStyle(color: AppColor.foreground(context)),
+            decoration: _inputDecoration(context, icon, trailing),
+          ),
         ),
       ],
     );
@@ -736,24 +742,10 @@ InputDecoration _inputDecoration(
   IconData icon,
   Widget? trailing,
 ) {
-  return InputDecoration(
+  return AppField.decoration(
+    context,
     prefixIcon: Icon(icon, color: AppColor.textSecondary(context)),
     suffixIcon: trailing,
-    filled: true,
-    fillColor: AppColor.cardBackground(context),
-    contentPadding: const EdgeInsets.symmetric(vertical: 18),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: AppColor.border(context)),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: AppColor.border(context)),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: AppColor.primary(context), width: 2),
-    ),
   );
 }
 

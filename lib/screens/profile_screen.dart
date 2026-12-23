@@ -132,8 +132,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                                       shape: BoxShape.circle,
                                       color: AppColor.background(context),
                                       border: Border.all(
-                                        color: AppColor.border(context),
-                                        width: 2,
+                                        color: AppColor.foreground(context),
+                                        width: 1.5,
                                       ),
                                     ),
                                     child: Center(
@@ -152,8 +152,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: AppColor.border(context),
-                                        width: 2,
+                                        color: AppColor.foreground(context),
+                                        width: 0.1,
                                       ),
                                     ),
                                     child: Hero(
@@ -195,7 +195,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                                           shape: BoxShape.circle,
                                           border: Border.all(
                                             color: AppColor.background(context),
-                                            width: 2,
+                                            width: 1.5,
                                           ),
                                         ),
                                         child: const Icon(

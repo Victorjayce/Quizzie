@@ -1,3 +1,4 @@
+import '../core/widgets/app_field.dart';
 // lib/screens/classroom_settings_screen.dart
 
 import 'package:file_picker/file_picker.dart';
@@ -389,8 +390,8 @@ class _ClassroomSettingsScreenState
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: AppColor.border(context),
-                                  width: 2,
+                                  color: AppColor.foreground(context),
+                                  width: 0.1,
                                 ),
                               ),
                               child: Hero(
@@ -681,32 +682,21 @@ class _ClassroomNameFieldState extends State<_ClassroomNameField> {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: _controller,
-      autofocus: true,
-      onChanged: widget.onChanged,
-      style: TextStyle(color: AppColor.foreground(context)),
-      decoration: InputDecoration(
-        labelText: 'Classroom Name',
-        filled: true,
-        fillColor: AppColor.background(context),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColor.border(context)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColor.primary(context), width: 2),
-        ),
+    return AppField(
+      child: TextFormField(
+        controller: _controller,
+        autofocus: true,
+        onChanged: widget.onChanged,
+        style: TextStyle(color: AppColor.foreground(context)),
+        decoration: AppField.decoration(context, labelText: "Classroom Name"),
+        validator: (value) {
+          final name = value?.trim() ?? '';
+          if (name.isEmpty) return 'Name cannot be empty';
+          if (name.length < 3) return 'Name must be at least 3 characters';
+          if (name.length > 120) return 'Name cannot exceed 120 characters';
+          return null;
+        },
       ),
-      validator: (value) {
-        final name = value?.trim() ?? '';
-        if (name.isEmpty) return 'Name cannot be empty';
-        if (name.length < 3) return 'Name must be at least 3 characters';
-        if (name.length > 120) return 'Name cannot exceed 120 characters';
-        return null;
-      },
     );
   }
 }
