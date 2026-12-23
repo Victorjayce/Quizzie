@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/app_colors.dart';
+import '../core/widgets/quizzie_logo.dart';
 import '../core/network/api_exception.dart';
 import '../core/widgets/app_notification.dart';
 import '../data/models/user_profile.dart';
@@ -247,18 +248,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                   // --- Header ---
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColor.primary(context),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.school_rounded,
-                          color: Colors.white,
-                          size: 28,
-                        ),
-                      ),
+                      const QuizzieLogo(size: 48),
                       const SizedBox(width: 12),
                       Text(
                         'Quizzie',

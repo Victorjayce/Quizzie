@@ -1,3 +1,5 @@
+import '../core/widgets/quizzie_bg.dart';
+import '../core/widgets/quizzie_avatar.dart';
 import '../app/app_elevation.dart';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -402,59 +404,63 @@ class _MetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColor.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
         boxShadow: AppElevation.soft(context),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColor.textSecondary(context),
-                    letterSpacing: 0.6,
+      child: QuizzieBg(
+        padding: const EdgeInsets.all(14),
+        variation: QuizzieBgVariation.subtle,
+        borderRadius: BorderRadius.circular(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: AppColor.textSecondary(context),
+                      letterSpacing: 0.6,
+                    ),
                   ),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: iconColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(icon, size: 16, color: iconColor),
                 ),
-                child: Icon(icon, size: 16, color: iconColor),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                color: valueColor ?? AppColor.foreground(context),
+                height: 1.1,
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              color: valueColor ?? AppColor.foreground(context),
-              height: 1.1,
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              color: AppColor.textSecondary(context),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColor.textSecondary(context),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -568,186 +574,190 @@ class _HardQuestionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: AppElevation.soft(context),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header row
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
-            child: Row(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: AppColor.primaryLight(context),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    rank.toString().padLeft(2, '0'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: AppColor.primary(context),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    question.questionText,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.35,
-                      fontWeight: FontWeight.w700,
-                      color: AppColor.foreground(context),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: accuracyBg,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    '${question.percentCorrect.toStringAsFixed(1)}%',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: accuracyColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Stats row
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _MiniStat(
-                    label: 'Shown',
-                    value: '${question.timesShown}',
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _MiniStat(label: 'Answered', value: '$answered'),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _MiniStat(
-                    label: 'Correct',
-                    value: '$correct',
-                    color: Colors.green.shade700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Accuracy distribution
-          if (answered > 0)
+      child: QuizzieBg(
+        variation: QuizzieBgVariation.subtle,
+        borderRadius: BorderRadius.circular(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header row
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Accuracy distribution',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppColor.textSecondary(context),
-                        ),
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AppColor.primaryLight(context),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      rank.toString().padLeft(2, '0'),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: AppColor.primary(context),
                       ),
-                      const Spacer(),
-                      Text(
-                        '$correct/$answered',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppColor.foreground(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: correctRate,
-                      minHeight: 8,
-                      backgroundColor: Colors.red.shade600.withValues(
-                        alpha: 0.15,
-                      ),
-                      color: accuracyColor,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '$wrongCount Incorrect (${wrongPct.toStringAsFixed(1)}%)',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.red.shade600,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      question.questionText,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.35,
+                        fontWeight: FontWeight.w700,
+                        color: AppColor.foreground(context),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: accuracyBg,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${question.percentCorrect.toStringAsFixed(1)}%',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: accuracyColor,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
 
-          // Footer (appeared in + edit)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            child: Row(
-              children: [
-                if (question.appearedInQuizIds.isNotEmpty) ...[
-                  Icon(
-                    Icons.quiz_outlined,
-                    size: 12,
-                    color: AppColor.textSecondary(context),
+            // Stats row
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _MiniStat(
+                      label: 'Shown',
+                      value: '${question.timesShown}',
+                    ),
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Appeared in ${question.appearedInQuizIds.length} '
-                    '${question.appearedInQuizIds.length == 1 ? 'quiz' : 'quizzes'}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColor.textSecondary(context),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _MiniStat(label: 'Answered', value: '$answered'),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _MiniStat(
+                      label: 'Correct',
+                      value: '$correct',
+                      color: Colors.green.shade700,
                     ),
                   ),
                 ],
-                const Spacer(),
-                GestureDetector(
-                  onTap: onEditTap,
-                  behavior: HitTestBehavior.opaque,
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Icon(
-                      Icons.edit_outlined,
-                      size: 16,
+              ),
+            ),
+
+            // Accuracy distribution
+            if (answered > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'Accuracy distribution',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppColor.textSecondary(context),
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          '$correct/$answered',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColor.foreground(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: correctRate,
+                        minHeight: 8,
+                        backgroundColor: Colors.red.shade600.withValues(
+                          alpha: 0.15,
+                        ),
+                        color: accuracyColor,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '$wrongCount Incorrect (${wrongPct.toStringAsFixed(1)}%)',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.red.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+            // Footer (appeared in + edit)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: Row(
+                children: [
+                  if (question.appearedInQuizIds.isNotEmpty) ...[
+                    Icon(
+                      Icons.quiz_outlined,
+                      size: 12,
                       color: AppColor.textSecondary(context),
                     ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Appeared in ${question.appearedInQuizIds.length} '
+                      '${question.appearedInQuizIds.length == 1 ? 'quiz' : 'quizzes'}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColor.textSecondary(context),
+                      ),
+                    ),
+                  ],
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: onEditTap,
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Icon(
+                        Icons.edit_outlined,
+                        size: 16,
+                        color: AppColor.textSecondary(context),
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -897,7 +907,6 @@ class _StudentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (avgColor, avgBg) = _accuracyColors(student.averagePercent);
-    final hasPfp = student.pfpUrl != null && student.pfpUrl!.isNotEmpty;
 
     return Container(
       decoration: BoxDecoration(
@@ -919,22 +928,10 @@ class _StudentCard extends StatelessWidget {
           collapsedShape: const Border(),
           leading: Stack(
             children: [
-              CircleAvatar(
+              QuizzieAvatar(
+                name: student.userName,
+                imageUrl: student.pfpUrl,
                 radius: 22,
-                backgroundColor: AppColor.primaryLight(context),
-                backgroundImage: hasPfp ? NetworkImage(student.pfpUrl!) : null,
-                child: hasPfp
-                    ? null
-                    : Text(
-                        student.userName.isEmpty
-                            ? '?'
-                            : student.userName[0].toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: AppColor.primary(context),
-                        ),
-                      ),
               ),
               Positioned(
                 right: -4,

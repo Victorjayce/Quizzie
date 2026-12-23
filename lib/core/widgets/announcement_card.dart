@@ -1,3 +1,4 @@
+import 'quizzie_avatar.dart';
 import '../../app/app_elevation.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -137,22 +138,10 @@ class AnnouncementCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    CircleAvatar(
+                    QuizzieAvatar(
+                      name: announcement.authorName,
+                      imageUrl: authorPfpUrl,
                       radius: 16,
-                      backgroundColor: AppColor.primaryLight(context),
-                      backgroundImage: authorPfpUrl != null
-                          ? NetworkImage(authorPfpUrl!)
-                          : null,
-                      child: authorPfpUrl == null
-                          ? Text(
-                              announcement.authorName[0].toUpperCase(),
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: AppColor.primary(context),
-                              ),
-                            )
-                          : null,
                     ),
                     const SizedBox(width: 10),
                     Expanded(

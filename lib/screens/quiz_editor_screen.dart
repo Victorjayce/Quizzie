@@ -1,3 +1,4 @@
+import '../core/widgets/quizzie_bg.dart';
 import '../app/app_elevation.dart';
 import '../core/widgets/app_field.dart';
 
@@ -1189,121 +1190,132 @@ class _QuestionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColor.cardBackground(context),
         borderRadius: BorderRadius.circular(14),
         boxShadow: AppElevation.soft(context),
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
         border: selected
             ? Border.all(color: AppColor.primary(context), width: 1.5)
             : null,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  color: AppColor.primaryLight(context),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  '$number',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: AppColor.primary(context),
+      child: QuizzieBg(
+        padding: const EdgeInsets.all(14),
+        variation: selected
+            ? QuizzieBgVariation.soft
+            : QuizzieBgVariation.subtle,
+        borderRadius: BorderRadius.circular(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: AppColor.primaryLight(context),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (topicName != null)
-                Expanded(
+                  alignment: Alignment.center,
                   child: Text(
-                    topicName!,
+                    '$number',
                     style: TextStyle(
                       fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColor.textSecondary(context),
+                      fontWeight: FontWeight.w800,
+                      color: AppColor.primary(context),
                     ),
                   ),
-                )
-              else
-                const Spacer(),
-              if (selectable)
-                Checkbox(
-                  value: selected,
-                  onChanged: (_) => onToggle?.call(),
-                  activeColor: AppColor.primary(context),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(4),
-                  ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              height: 1.4,
-              color: AppColor.foreground(context),
-            ),
-          ),
-          const SizedBox(height: 10),
-          ...options.asMap().entries.map((entry) {
-            final isCorrect = entry.key == correctIndex;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: isCorrect
-                      ? Colors.green.withValues(alpha: 0.06)
-                      : AppColor.background(context),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: isCorrect ? Colors.green : AppColor.border(context),
-                    width: isCorrect ? 1.3 : 1,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      '${String.fromCharCode(65 + entry.key)}. ',
+                const SizedBox(width: 8),
+                if (topicName != null)
+                  Expanded(
+                    child: Text(
+                      topicName!,
                       style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: isCorrect
-                            ? Colors.green.shade800
-                            : AppColor.textSecondary(context),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColor.textSecondary(context),
                       ),
                     ),
-                    Expanded(
-                      child: Text(
-                        entry.value,
+                  )
+                else
+                  const Spacer(),
+                if (selectable)
+                  Checkbox(
+                    value: selected,
+                    onChanged: (_) => onToggle?.call(),
+                    activeColor: AppColor.primary(context),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              text,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                height: 1.4,
+                color: AppColor.foreground(context),
+              ),
+            ),
+            const SizedBox(height: 10),
+            ...options.asMap().entries.map((entry) {
+              final isCorrect = entry.key == correctIndex;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isCorrect
+                        ? Colors.green.withValues(alpha: 0.06)
+                        : AppColor.background(context),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: isCorrect
+                          ? Colors.green
+                          : AppColor.border(context),
+                      width: isCorrect ? 1.3 : 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        '${String.fromCharCode(65 + entry.key)}. ',
                         style: TextStyle(
                           fontSize: 12,
+                          fontWeight: FontWeight.w800,
                           color: isCorrect
                               ? Colors.green.shade800
-                              : AppColor.foreground(context),
+                              : AppColor.textSecondary(context),
                         ),
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: Text(
+                          entry.value,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isCorrect
+                                ? Colors.green.shade800
+                                : AppColor.foreground(context),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          }),
-        ],
+              );
+            }),
+          ],
+        ),
       ),
     );
   }

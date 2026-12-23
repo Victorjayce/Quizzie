@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/app_colors.dart';
 import '../core/widgets/app_notification.dart';
+import '../core/widgets/quizzie_logo.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -141,26 +142,7 @@ class _SplashScreenState extends State<SplashScreen>
                       scale: _scaleAnimation,
                       child: Column(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(24),
-                            decoration: BoxDecoration(
-                              color: AppColor.primary(context),
-                              borderRadius: BorderRadius.circular(28),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColor.primary(context)
-                                      .withValues(alpha: 0.3),
-                                  blurRadius: 32,
-                                  offset: const Offset(0, 12),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.school_rounded,
-                              color: Colors.white,
-                              size: 64,
-                            ),
-                          ),
+                          const QuizzieLogo(size: 112),
                           const SizedBox(height: 24),
 
                           Text(

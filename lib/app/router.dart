@@ -76,7 +76,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/profile',
-        pageBuilder: (_, _) => const CupertinoPage(child: ProfileScreen()),
+        pageBuilder: (_, state) => CustomTransitionPage(
+          key: state.pageKey,
+          child: const ProfileScreen(),
+          transitionDuration: const Duration(milliseconds: 320),
+          reverseTransitionDuration: const Duration(milliseconds: 260),
+          transitionsBuilder: (context, animation, _, child) {
+            final progress = animation.drive(
+              CurveTween(curve: Curves.easeOutCubic),
+            );
+            return FadeTransition(
+              opacity: progress,
+              child: SlideTransition(
+                position: progress.drive(
+                  Tween(begin: const Offset(0.035, 0), end: Offset.zero),
+                ),
+                child: child,
+              ),
+            );
+          },
+        ),
       ),
       GoRoute(
         path: '/classrooms/:id/settings',

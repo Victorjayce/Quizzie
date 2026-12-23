@@ -1,3 +1,5 @@
+import '../core/widgets/quizzie_avatar.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -97,7 +99,9 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
 
   Future<void> _markQuizzesViewed() async {
     try {
-      await ref.read(classroomControllerProvider).markQuizzesViewed(widget.classroomId);
+      await ref
+          .read(classroomControllerProvider)
+          .markQuizzesViewed(widget.classroomId);
       if (mounted) ref.invalidate(classroomsProvider);
     } catch (_) {
       // The next visit can retry marking the quiz list as viewed.
@@ -445,27 +449,10 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                               children: [
                                 Row(
                                   children: [
-                                    CircleAvatar(
+                                    QuizzieAvatar(
+                                      name: classroom.ownerName,
+                                      imageUrl: ownerPfpUrl,
                                       radius: 16,
-                                      backgroundColor: AppColor.primaryLight(
-                                        context,
-                                      ),
-                                      backgroundImage: ownerPfpUrl != null
-                                          ? NetworkImage(ownerPfpUrl)
-                                          : null,
-                                      child: ownerPfpUrl == null
-                                          ? Text(
-                                              classroom.ownerName[0]
-                                                  .toUpperCase(),
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.bold,
-                                                color: AppColor.primary(
-                                                  context,
-                                                ),
-                                              ),
-                                            )
-                                          : null,
                                     ),
                                     const SizedBox(width: 8),
                                     Column(
@@ -1232,21 +1219,10 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                       ),
                       child: Row(
                         children: [
-                          CircleAvatar(
+                          QuizzieAvatar(
+                            name: req.userName,
+                            imageUrl: req.pfpUrl,
                             radius: 16,
-                            backgroundColor: AppColor.primaryLight(context),
-                            backgroundImage: req.pfpUrl != null
-                                ? NetworkImage(req.pfpUrl!)
-                                : null,
-                            child: req.pfpUrl == null
-                                ? Text(
-                                    req.userName[0].toUpperCase(),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColor.primary(context),
-                                    ),
-                                  )
-                                : null,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -1342,21 +1318,10 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
             ),
             child: Row(
               children: [
-                CircleAvatar(
+                QuizzieAvatar(
+                  name: member.userName,
+                  imageUrl: member.pfpUrl,
                   radius: 20,
-                  backgroundColor: AppColor.primaryLight(context),
-                  backgroundImage: member.pfpUrl != null
-                      ? NetworkImage(member.pfpUrl!)
-                      : null,
-                  child: member.pfpUrl == null
-                      ? Text(
-                          member.userName[0].toUpperCase(),
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: AppColor.primary(context),
-                          ),
-                        )
-                      : null,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

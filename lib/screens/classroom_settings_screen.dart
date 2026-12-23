@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
 import '../app/app_colors.dart';
+import '../core/widgets/glass_border.dart';
 import '../app/app_elevation.dart';
 import '../app/providers.dart';
 import '../core/widgets/app_dialog.dart';
@@ -386,14 +387,8 @@ class _ClassroomSettingsScreenState
                                 );
                               }
                             },
-                            child: Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColor.foreground(context),
-                                  width: 0.1,
-                                ),
-                              ),
+                            child: GlassBorder(
+                              borderRadius: BorderRadius.circular(40),
                               child: Hero(
                                 tag: 'classroom_image_${classroom.id}',
                                 child: CircleAvatar(

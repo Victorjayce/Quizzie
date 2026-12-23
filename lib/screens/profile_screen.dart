@@ -8,6 +8,10 @@ import '../app/app_colors.dart';
 import '../app/app_elevation.dart';
 import '../core/network/api_exception.dart';
 import '../core/widgets/app_dialog.dart';
+import '../core/widgets/quizzie_bg.dart';
+import '../core/widgets/glass_border.dart';
+import '../core/widgets/app_profile_avatar.dart';
+import '../core/widgets/app_reveal.dart';
 import '../core/widgets/app_notification.dart';
 import '../core/widgets/image_viewer.dart';
 import '../features/auth/auth_notifier.dart';
@@ -20,45 +24,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends ConsumerState<ProfileScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<Offset> _slideAnimation;
-  late Animation<double> _fadeAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
-
-    _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.05), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _animationController,
-            curve: Curves.easeOutCubic,
-          ),
-        );
-
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
-    );
-
-    Future.delayed(const Duration(milliseconds: 350), () {
-      if (mounted) {
-        _animationController.forward();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).value;
@@ -76,7 +42,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
             Icons.arrow_back_rounded,
             color: AppColor.primary(context),
           ),
-          onPressed: () => context.go('/home'),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/home'),
         ),
         title: Text(
           'Profile',
@@ -87,304 +54,237 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           ),
         ),
       ),
-      body: FadeTransition(
-        opacity: _fadeAnimation,
-        child: SlideTransition(
-          position: _slideAnimation,
-          child: user == null
-              ? Center(
-                  child: Text(
-                    'Sign in to view your profile',
-                    style: TextStyle(color: AppColor.foreground(context)),
-                  ),
-                )
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
-                  children: [
-                    // --- Profile Info Box (Transparent) ---
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Row(
+      body: user == null
+          ? Center(
+              child: Text(
+                'Sign in to view your profile',
+                style: TextStyle(color: AppColor.foreground(context)),
+              ),
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
+              children: [
+                QuizzieBg(
+                  borderRadius: BorderRadius.circular(24),
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          GestureDetector(
-                            onTap: () {
-                              if (user.pfpUrl != null) {
-                                ImageViewer.show(
-                                  context,
-                                  user.pfpUrl!,
-                                  'profile_avatar_${user.userName}',
-                                );
-                              } else {
-                                AppNotification.show(
-                                  context,
-                                  message: 'No profile picture to view. Tap the pencil to add one.',
-                                  type: AppNotificationType.info,
-                                );
-                              }
-                            },
-                            child: Stack(
-                              children: [
-                                if (operation.isLoading)
-                                  Container(
-                                    width: 80,
-                                    height: 80,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: AppColor.background(context),
-                                      border: Border.all(
-                                        color: AppColor.foreground(context),
-                                        width: 1.5,
-                                      ),
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  if (user.pfpUrl != null) {
+                                    ImageViewer.show(
+                                      context,
+                                      user.pfpUrl!,
+                                      'profile_avatar_${user.userName}',
+                                    );
+                                  } else {
+                                    AppNotification.show(
+                                      context,
+                                      message: 'No profile picture to view. Tap the pencil to add one.',
+                                      type: AppNotificationType.info,
+                                    );
+                                  }
+                                },
+                                child: AppProfileAvatar(
+                                  name: user.userName,
+                                  imageUrl: user.pfpUrl,
+                                  radius: 38,
+                                ),
+                              ),
+                              if (operation.isLoading)
+                                const Positioned.fill(
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
                                     ),
-                                    child: Center(
-                                      child: SizedBox(
-                                        width: 24,
-                                        height: 24,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2.5,
-                                          color: AppColor.primary(context),
-                                        ),
-                                      ),
+                                  ),
+                                )
+                              else
+                                Positioned(
+                                  right: -3,
+                                  bottom: -3,
+                                  child: IconButton.filled(
+                                    tooltip: 'Change profile picture',
+                                    onPressed: () =>
+                                        _selectProfilePicture(context, ref),
+                                    icon: const Icon(
+                                      Icons.edit_rounded,
+                                      size: 16,
                                     ),
-                                  )
-                                else
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: AppColor.foreground(context),
-                                        width: 0.1,
-                                      ),
-                                    ),
-                                    child: Hero(
-                                      tag: 'profile_avatar_${user.userName}',
-                                      child: CircleAvatar(
-                                        radius: 38,
-                                        backgroundColor: AppColor.primaryLight(
-                                          context,
-                                        ),
-                                        backgroundImage: user.pfpUrl == null
-                                            ? null
-                                            : NetworkImage(user.pfpUrl!),
-                                        child: user.pfpUrl == null
-                                            ? Text(
-                                                _initials(user.userName),
-                                                style: TextStyle(
-                                                  fontSize: 26,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: AppColor.primary(
-                                                    context,
-                                                  ),
-                                                ),
-                                              )
-                                            : null,
+                                    style: IconButton.styleFrom(
+                                      minimumSize: const Size(30, 30),
+                                      padding: EdgeInsets.zero,
+                                      backgroundColor: Colors.white,
+                                      foregroundColor: AppColor.primary(
+                                        context,
                                       ),
                                     ),
                                   ),
-                                if (!operation.isLoading)
-                                  Positioned(
-                                    bottom: 0,
-                                    right: 0,
-                                    child: GestureDetector(
-                                      onTap: () =>
-                                          _selectProfilePicture(context, ref),
-                                      child: Container(
-                                        padding: const EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          color: AppColor.primary(context),
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: AppColor.background(context),
-                                            width: 1.5,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          Icons.edit,
-                                          size: 14,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
+                                ),
+                            ],
                           ),
-                          const SizedBox(width: 20),
+                          const SizedBox(width: 16),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // Name + Superscript Role
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        user.userName,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColor.foreground(context),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColor.primaryLight(context),
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      child: Text(
-                                        (user.globalRole ?? 'STUDENT')
-                                            .toUpperCase(),
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w800,
-                                          color: AppColor.primary(context),
-                                          letterSpacing: 0.5,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                                Text(
+                                  user.userName,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                                 const SizedBox(height: 6),
-                                // Email
-                                if (user.email != null)
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.alternate_email,
-                                        size: 14,
-                                        color: AppColor.textSecondary(context),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: Text(
-                                          user.email!,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            color: AppColor.textSecondary(
-                                              context,
-                                            ),
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
                                   ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.16),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    user.globalRole ?? 'Student',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 32),
-
-                    // --- Account & Security Settings ---
-                    Text(
-                      'Account & Security',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColor.foreground(context),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _SettingsRow(
-                      icon: Icons.person_outline_rounded,
-                      title: 'Username',
-                      subtitle: user.userName,
-                      onTap: () => _editUsername(context, ref, user.userName),
-                    ),
-                    const SizedBox(height: 12),
-                    _SettingsRow(
-                      icon: Icons.alternate_email_rounded,
-                      title: 'Email address',
-                      subtitle: user.email ?? 'Not provided',
-                    ),
-                    const SizedBox(height: 12),
-                    _SettingsRow(
-                      icon: Icons.lock_reset_rounded,
-                      title: 'Change password',
-                      subtitle: 'Update your account password',
-                      onTap: () => _changePassword(context, ref),
-                    ),
-
-                    if (operation.hasError) ...[
-                      const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: colors.errorContainer,
-                          borderRadius: BorderRadius.circular(12),
+                      if (user.email != null) ...[
+                        const SizedBox(height: 18),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.alternate_email_rounded,
+                              color: Colors.white70,
+                              size: 17,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                user.email!,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        child: Text(
-                          '${operation.error}',
-                          style: TextStyle(color: colors.onErrorContainer),
-                        ),
-                      ),
+                      ],
                     ],
+                  ),
+                ),
+                const SizedBox(height: 28),
 
-                    const SizedBox(height: 48),
+                // --- Account & Security Settings ---
+                Text(
+                  'Account & Security',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColor.foreground(context),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AppReveal(
+                  start: 0.2,
+                  child: _SettingsRow(
+                    icon: Icons.person_outline_rounded,
+                    title: 'Username',
+                    subtitle: user.userName,
+                    onTap: () => _editUsername(context, ref, user.userName),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AppReveal(
+                  start: 0.35,
+                  child: _SettingsRow(
+                    icon: Icons.alternate_email_rounded,
+                    title: 'Email address',
+                    subtitle: user.email ?? 'Not provided',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AppReveal(
+                  start: 0.5,
+                  child: _SettingsRow(
+                    icon: Icons.lock_reset_rounded,
+                    title: 'Change password',
+                    subtitle: 'Update your account password',
+                    onTap: () => _changePassword(context, ref),
+                  ),
+                ),
 
-                    // --- Logout Button (elevated, medium) ---
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColor.background(context),
-                          borderRadius: BorderRadius.circular(30),
-                          boxShadow: AppElevation.medium(context),
+                if (operation.hasError) ...[
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: colors.errorContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${operation.error}',
+                      style: TextStyle(color: colors.onErrorContainer),
+                    ),
+                  ),
+                ],
+
+                const SizedBox(height: 48),
+
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: GlassBorder(
+                    borderRadius: BorderRadius.circular(30),
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFFE53935),
+                        side: BorderSide.none,
+                        backgroundColor: AppColor.background(context),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 14,
                         ),
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFFE53935),
-                            side: BorderSide.none,
-                            backgroundColor: Colors.transparent,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 14,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                          ),
-                          onPressed: () => _confirmLogout(context, ref),
-                          icon: const Icon(Icons.logout_rounded, size: 20),
-                          label: const Text(
-                            'Logout',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
-                            ),
-                          ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      onPressed: () => _confirmLogout(context, ref),
+                      icon: const Icon(Icons.logout_rounded, size: 20),
+                      label: const Text(
+                        'Logout',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 24),
-                  ],
+                  ),
                 ),
-        ),
-      ),
+                const SizedBox(height: 24),
+              ],
+            ),
     );
   }
 
   // --- Logic Helpers ---
-
-  static String _initials(String value) => value
-      .trim()
-      .split(RegExp(r'\s+'))
-      .take(2)
-      .map((part) => part.isEmpty ? '' : part[0].toUpperCase())
-      .join();
 
   static Future<void> _confirmLogout(
     BuildContext context,
@@ -656,50 +556,58 @@ class _SettingsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColor.background(context),
         borderRadius: BorderRadius.circular(24),
         boxShadow: AppElevation.soft(context),
       ),
-      child: ListTile(
-        onTap: onTap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColor.primaryLight(context),
-            shape: BoxShape.circle,
+      child: QuizzieBg(
+        variation: QuizzieBgVariation.subtle,
+        borderRadius: BorderRadius.circular(24),
+        child: ListTile(
+          onTap: onTap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
           ),
-          child: Icon(icon, size: 20, color: AppColor.primary(context)),
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: AppColor.foreground(context),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 8,
           ),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          leading: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColor.primaryLight(context),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 20, color: AppColor.primary(context)),
+          ),
+          title: Text(
+            title,
             style: TextStyle(
-              fontSize: 12,
-              color: AppColor.textSecondary(context),
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppColor.foreground(context),
             ),
           ),
-        ),
-        trailing: onTap == null
-            ? null
-            : Icon(
-                Icons.edit_outlined,
-                size: 20,
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
                 color: AppColor.textSecondary(context),
               ),
+            ),
+          ),
+          trailing: onTap == null
+              ? null
+              : Icon(
+                  Icons.edit_outlined,
+                  size: 20,
+                  color: AppColor.textSecondary(context),
+                ),
+        ),
       ),
     );
   }

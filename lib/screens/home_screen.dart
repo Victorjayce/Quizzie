@@ -7,6 +7,11 @@ import 'package:quizzie/core/widgets/homeskeleton.dart';
 import '../app/app_colors.dart';
 import '../app/app_elevation.dart';
 import '../core/widgets/app_dialog.dart';
+import '../core/widgets/quizzie_bg.dart';
+import '../core/widgets/glass_border.dart';
+import '../core/widgets/quizzie_logo.dart';
+import '../core/widgets/app_profile_avatar.dart';
+import '../core/widgets/app_reveal.dart';
 import '../core/widgets/app_notification.dart';
 import '../features/auth/auth_notifier.dart';
 import '../features/classrooms/create_classroom_sheet.dart';
@@ -27,7 +32,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   late AnimationController _entranceController;
   late Animation<Offset> _slideAnimation;
   late Animation<double> _fadeAnimation;
-  bool _isVisible = false;
 
   @override
   void initState() {
@@ -40,10 +44,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     _entranceController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 450),
     );
     _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.05), end: Offset.zero).animate(
+        Tween<Offset>(begin: const Offset(0, 0.025), end: Offset.zero).animate(
           CurvedAnimation(
             parent: _entranceController,
             curve: Curves.easeOutCubic,
@@ -53,13 +57,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       CurvedAnimation(parent: _entranceController, curve: Curves.easeOut),
     );
 
-    // Only animate once on load (Splash -> Home)
-    Future.delayed(const Duration(milliseconds: 350), () {
-      if (mounted) {
-        setState(() => _isVisible = true);
-        _entranceController.forward();
-      }
-    });
+    _entranceController.forward();
   }
 
   @override
@@ -71,6 +69,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   @override
   Widget build(BuildContext context) {
     final value = ref.watch(classroomsProvider);
+    final user = ref.watch(authProvider).value;
     final isTutor = ref
         .watch(authProvider)
         .when(
@@ -83,152 +82,160 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       backgroundColor: AppColor.background(context),
       body: SafeArea(
         bottom: false,
-        child: AnimatedOpacity(
-          opacity: _isVisible ? 1.0 : 0.0,
-          duration: const Duration(milliseconds: 150),
-          child: FadeTransition(
-            opacity: _fadeAnimation,
-            child: SlideTransition(
-              position: _slideAnimation,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  // --- Floating AppBar with Pinned Actions ---
-                  SliverAppBar(
-                    floating: true,
-                    snap: true,
-                    backgroundColor: AppColor.background(context),
-                    elevation: 0,
-                    automaticallyImplyLeading: false,
-                    centerTitle: true,
-                    leadingWidth: 180,
-                    leading: Padding(
-                      padding: const EdgeInsets.only(
-                        left: 7,
-                        top: 5,
-                        bottom: 5,
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              color: AppColor.primary(context),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(
-                              Icons.school_rounded,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Quizzie',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: AppColor.primary(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    actions: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 7),
-                        child: IconButton(
-                          icon: Icon(
-                            Icons.person_outline_rounded,
-                            color: AppColor.primary(context),
-                            size: 28,
-                          ),
-                          onPressed: () => context.push('/profile'),
+        child: FadeTransition(
+          opacity: _fadeAnimation,
+          child: SlideTransition(
+            position: _slideAnimation,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverAppBar(
+                  floating: true,
+                  snap: true,
+                  backgroundColor: AppColor.background(context),
+                  elevation: 0,
+                  automaticallyImplyLeading: false,
+                  title: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const QuizzieLogo(size: 34),
+                      const SizedBox(width: 9),
+                      Text(
+                        'Quizzie',
+                        style: TextStyle(
+                          color: AppColor.foreground(context),
+                          fontSize: 23,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.8,
                         ),
                       ),
                     ],
-                    // Create/Join Container (Pinned with AppBar)
-                    bottom: PreferredSize(
-                      preferredSize: const Size.fromHeight(72),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            if (isTutor)
-                              _ActionPill(
-                                icon: Icons.add_rounded,
-                                label: 'Create',
-                                onTap: () => _createClassroom(context, ref),
+                  ),
+                  actions: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: IconButton(
+                        tooltip: 'Open profile',
+                        onPressed: () => context.push('/profile'),
+                        icon: user == null
+                            ? Icon(
+                                Icons.person_outline_rounded,
+                                color: AppColor.primary(context),
                               )
-                            else
-                              const SizedBox.shrink(),
-                            _ActionPill(
-                              icon: Icons.search_rounded,
-                              label: 'Join',
-                              onTap: () => _findClassroom(context, ref),
+                            : AppProfileAvatar(
+                                name: user.userName,
+                                imageUrl: user.pfpUrl,
+                                radius: 17,
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppReveal(
+                          start: 0.15,
+                          child: Row(
+                            children: [
+                              if (isTutor) ...[
+                                Expanded(
+                                  child: _ActionPill(
+                                    variation: QuizzieBgVariation.soft,
+                                    icon: Icons.add_rounded,
+                                    label: 'Create',
+                                    onTap: () => _createClassroom(context, ref),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                              ],
+                              Expanded(
+                                child: _ActionPill(
+                                  variation: QuizzieBgVariation.subtle,
+                                  icon: Icons.search_rounded,
+                                  label: 'Join',
+                                  onTap: () => _findClassroom(context, ref),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        Row(
+                          children: [
+                            Text(
+                              'Classrooms',
+                              style: TextStyle(
+                                color: AppColor.foreground(context),
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.6,
+                              ),
                             ),
                           ],
                         ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // --- Classroom List ---
+                value.when(
+                  loading: () =>
+                      const SliverToBoxAdapter(child: HomeScreenSkeleton()),
+                  error: (error, _) => SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Text(
+                        'Error: $error',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: AppColor.foreground(context)),
                       ),
                     ),
                   ),
-
-                  // --- Classroom List ---
-                  value.when(
-                    loading: () =>
-                        const SliverToBoxAdapter(child: HomeScreenSkeleton()),
-                    error: (error, _) => SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(
-                        child: Text(
-                          'Error: $error',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: AppColor.foreground(context)),
-                        ),
-                      ),
-                    ),
-                    data: (items) {
-                      if (items.isEmpty) {
-                        return SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: _buildEmptyState(context, isTutor, ref),
-                        );
-                      }
-                      return SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(5, 0, 5, 100),
-                        sliver: _AnimatedClassroomSliverList(
-                          classrooms: items,
-                          itemBuilder: (context, room, animation) =>
-                              SizeTransition(
-                                sizeFactor: animation,
-                                child: FadeTransition(
-                                  opacity: animation,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(bottom: 16),
-                                    child: _ClassroomCard(
-                                      room: room,
-                                      hasUnread: room.hasUnread,
-                                      isOwner:
-                                          ref.read(authProvider).value?.id ==
-                                          room.ownerId,
-                                      onActionTap: () => _handleClassroomAction(
-                                        context,
-                                        ref,
-                                        room,
+                  data: (items) {
+                    if (items.isEmpty) {
+                      return SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _buildEmptyState(context, isTutor, ref),
+                      );
+                    }
+                    return SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(5, 0, 5, 100),
+                      sliver: _AnimatedClassroomSliverList(
+                        classrooms: items,
+                        itemBuilder: (context, room, animation) =>
+                            SizeTransition(
+                              sizeFactor: animation,
+                              child: FadeTransition(
+                                opacity: animation,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: _ClassroomCard(
+                                    room: room,
+                                    hasUnread: room.hasUnread,
+                                    isOwner:
                                         ref.read(authProvider).value?.id ==
-                                            room.ownerId,
-                                      ),
+                                        room.ownerId,
+                                    onActionTap: () => _handleClassroomAction(
+                                      context,
+                                      ref,
+                                      room,
+                                      ref.read(authProvider).value?.id ==
+                                          room.ownerId,
                                     ),
                                   ),
                                 ),
                               ),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
+                            ),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
         ),
@@ -390,11 +397,13 @@ class _ActionPill extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final QuizzieBgVariation variation;
 
   const _ActionPill({
     required this.icon,
     required this.label,
     required this.onTap,
+    required this.variation,
   });
 
   @override
@@ -402,34 +411,27 @@ class _ActionPill extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-        decoration: BoxDecoration(
-          color: AppColor.background(context),
-          borderRadius: BorderRadius.circular(30),
-          boxShadow: AppElevation.soft(context),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColor.primaryLight(context),
-                shape: BoxShape.circle,
+      child: GlassBorder(
+        borderRadius: BorderRadius.circular(20),
+        child: QuizzieBg(
+          variation: variation,
+          borderRadius: BorderRadius.circular(20),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 24, color: AppColor.foreground(context)),
+              const SizedBox(width: 10),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColor.foreground(context),
+                ),
               ),
-              child: Icon(icon, size: 24, color: AppColor.primary(context)),
-            ),
-            const SizedBox(width: 10),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: AppColor.foreground(context),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -599,8 +601,12 @@ class _ClassroomCard extends StatelessWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+            QuizzieBg(
+              variation: QuizzieBgVariation.subtle,
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(20),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(
                 children: [
                   Icon(

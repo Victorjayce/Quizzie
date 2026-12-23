@@ -1,3 +1,4 @@
+import '../core/widgets/quizzie_bg.dart';
 import '../app/app_elevation.dart';
 
 import 'dart:async';
@@ -413,83 +414,87 @@ class _StaffQuestionsTab extends ConsumerWidget {
           itemBuilder: (context, index) {
             final q = detail.questions[index];
             return Container(
-              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: AppColor.cardBackground(context),
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: AppElevation.soft(context),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          color: AppColor.primaryLight(context),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          '${q.orderIndex + 1}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: AppColor.primary(context),
+              child: QuizzieBg(
+                padding: const EdgeInsets.all(14),
+                variation: QuizzieBgVariation.subtle,
+                borderRadius: BorderRadius.circular(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            color: AppColor.primaryLight(context),
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                        ),
-                      ),
-                      const Spacer(),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    q.text,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
-                      color: AppColor.foreground(context),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  ...q.options.asMap().entries.map((entry) {
-                    final isCorrect = entry.key == q.correctIndex;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        children: [
-                          Icon(
-                            isCorrect
-                                ? Icons.check_circle_rounded
-                                : Icons.circle_outlined,
-                            size: 14,
-                            color: isCorrect
-                                ? Colors.green
-                                : AppColor.textSecondary(context),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              '${String.fromCharCode(65 + entry.key)}. ${entry.value}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: isCorrect
-                                    ? Colors.green.shade800
-                                    : AppColor.foreground(context),
-                                fontWeight: isCorrect
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            '${q.orderIndex + 1}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: AppColor.primary(context),
                             ),
                           ),
-                        ],
+                        ),
+                        const Spacer(),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      q.text,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        height: 1.4,
+                        color: AppColor.foreground(context),
                       ),
-                    );
-                  }),
-                ],
+                    ),
+                    const SizedBox(height: 10),
+                    ...q.options.asMap().entries.map((entry) {
+                      final isCorrect = entry.key == q.correctIndex;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          children: [
+                            Icon(
+                              isCorrect
+                                  ? Icons.check_circle_rounded
+                                  : Icons.circle_outlined,
+                              size: 14,
+                              color: isCorrect
+                                  ? Colors.green
+                                  : AppColor.textSecondary(context),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                '${String.fromCharCode(65 + entry.key)}. ${entry.value}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: isCorrect
+                                      ? Colors.green.shade800
+                                      : AppColor.foreground(context),
+                                  fontWeight: isCorrect
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
+                ),
               ),
             );
           },

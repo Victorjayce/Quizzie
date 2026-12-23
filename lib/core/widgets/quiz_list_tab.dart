@@ -1,3 +1,5 @@
+import 'quizzie_bg.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -363,185 +365,189 @@ class _QuizCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: AppElevation.soft(context),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColor.primaryLight(context),
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Icon(
-                    quiz.isMini ? Icons.bolt_rounded : Icons.quiz_outlined,
-                    color: AppColor.primary(context),
-                  ),
-                ),
-                const SizedBox(width: 13),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        quiz.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: AppColor.foreground(context),
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 5,
-                        children: [
-                          _chip(
-                            context,
-                            quiz.isMini ? 'Mini' : 'Standard',
-                            AppColor.primary(context),
-                          ),
-                          _chip(
-                            context,
-                            _statusLabel(quiz.status),
-                            _statusColor(status),
-                          ),
-                          Text(
-                            '${quiz.questionCount} questions · ${_date(quiz.scheduledAt)}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppColor.textSecondary(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                if (showMenu)
-                  PopupMenuButton<String>(
-                    icon: Icon(
-                      Icons.more_vert,
-                      color: AppColor.textSecondary(context),
+      child: QuizzieBg(
+        variation: QuizzieBgVariation.soft,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColor.primaryLight(context),
+                      borderRadius: BorderRadius.circular(13),
                     ),
-                    onSelected: (action) {
-                      if (action == 'edit') _openEditor(context);
-                      if (action == 'cancel') onCancel();
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: 'edit',
-                        child: Row(
+                    child: Icon(
+                      quiz.isMini ? Icons.bolt_rounded : Icons.quiz_outlined,
+                      color: AppColor.primary(context),
+                    ),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          quiz.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColor.foreground(context),
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 5,
                           children: [
-                            Icon(
-                              Icons.edit_outlined,
-                              size: 18,
-                              color: AppColor.primary(context),
+                            _chip(
+                              context,
+                              quiz.isMini ? 'Mini' : 'Standard',
+                              AppColor.primary(context),
                             ),
-                            const SizedBox(width: 12),
+                            _chip(
+                              context,
+                              _statusLabel(quiz.status),
+                              _statusColor(status),
+                            ),
                             Text(
-                              'Edit',
+                              '${quiz.questionCount} questions · ${_date(quiz.scheduledAt)}',
                               style: TextStyle(
-                                color: AppColor.primary(context),
+                                fontSize: 11,
+                                color: AppColor.textSecondary(context),
                               ),
                             ),
                           ],
                         ),
+                      ],
+                    ),
+                  ),
+                  if (showMenu)
+                    PopupMenuButton<String>(
+                      icon: Icon(
+                        Icons.more_vert,
+                        color: AppColor.textSecondary(context),
                       ),
-                      const PopupMenuItem(
-                        value: 'cancel',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.cancel_outlined,
-                              size: 18,
-                              color: Colors.red,
-                            ),
-                            SizedBox(width: 12),
-                            Text(
-                              'Cancel quiz',
-                              style: TextStyle(color: Colors.red),
-                            ),
-                          ],
+                      onSelected: (action) {
+                        if (action == 'edit') _openEditor(context);
+                        if (action == 'cancel') onCancel();
+                      },
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: 'edit',
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.edit_outlined,
+                                size: 18,
+                                color: AppColor.primary(context),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                'Edit',
+                                style: TextStyle(
+                                  color: AppColor.primary(context),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (status == 'lobby')
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => _confirmJoin(context),
-                  icon: const Icon(Icons.meeting_room_outlined),
-                  label: const Text('Join lobby'),
-                ),
-              )
-            else if (status == 'live')
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => _confirmJoin(context),
-                  icon: const Icon(Icons.replay_rounded),
-                  label: const Text('Rejoin quiz'),
-                ),
-              )
-            // Staff on ended standard → integrity review first.
-            else if (status == 'ended' && staff && !quiz.isMini)
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => _openIntegrity(context),
-                  icon: const Icon(Icons.shield_outlined),
-                  label: const Text('Review & results'),
-                ),
-              )
-            // Staff on ended mini → results (auto-published).
-            else if (status == 'ended' && staff && quiz.isMini)
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => _openResults(context, allResults: true),
-                  icon: const Icon(Icons.analytics_outlined),
-                  label: const Text('View results'),
-                ),
-              )
-            // Student on ended mini → both buttons.
-            else if (status == 'ended' && quiz.isMini)
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: () => _openResults(context),
-                    icon: const Icon(Icons.person_outline_rounded),
-                    label: const Text('View your result'),
-                  ),
-                  FilledButton.icon(
-                    onPressed: () => _openResults(context, allResults: true),
-                    icon: const Icon(Icons.groups_outlined),
-                    label: const Text('View all results'),
-                  ),
+                        const PopupMenuItem(
+                          value: 'cancel',
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.cancel_outlined,
+                                size: 18,
+                                color: Colors.red,
+                              ),
+                              SizedBox(width: 12),
+                              Text(
+                                'Cancel quiz',
+                                style: TextStyle(color: Colors.red),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
-              )
-            // Student on ended standard → own result only.
-            else if (status == 'ended')
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => _openResults(context),
-                  icon: const Icon(Icons.assignment_turned_in_outlined),
-                  label: const Text('View result'),
-                ),
               ),
-          ],
+              const SizedBox(height: 12),
+              if (status == 'lobby')
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _confirmJoin(context),
+                    icon: const Icon(Icons.meeting_room_outlined),
+                    label: const Text('Join lobby'),
+                  ),
+                )
+              else if (status == 'live')
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _confirmJoin(context),
+                    icon: const Icon(Icons.replay_rounded),
+                    label: const Text('Rejoin quiz'),
+                  ),
+                )
+              // Staff on ended standard → integrity review first.
+              else if (status == 'ended' && staff && !quiz.isMini)
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _openIntegrity(context),
+                    icon: const Icon(Icons.shield_outlined),
+                    label: const Text('Review & results'),
+                  ),
+                )
+              // Staff on ended mini → results (auto-published).
+              else if (status == 'ended' && staff && quiz.isMini)
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _openResults(context, allResults: true),
+                    icon: const Icon(Icons.analytics_outlined),
+                    label: const Text('View results'),
+                  ),
+                )
+              // Student on ended mini → both buttons.
+              else if (status == 'ended' && quiz.isMini)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => _openResults(context),
+                      icon: const Icon(Icons.person_outline_rounded),
+                      label: const Text('View your result'),
+                    ),
+                    FilledButton.icon(
+                      onPressed: () => _openResults(context, allResults: true),
+                      icon: const Icon(Icons.groups_outlined),
+                      label: const Text('View all results'),
+                    ),
+                  ],
+                )
+              // Student on ended standard → own result only.
+              else if (status == 'ended')
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _openResults(context),
+                    icon: const Icon(Icons.assignment_turned_in_outlined),
+                    label: const Text('View result'),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
