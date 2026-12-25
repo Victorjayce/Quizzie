@@ -1,3 +1,7 @@
+import 'package:quizzie/core/widgets/app_button.dart';
+
+import 'glass_border.dart';
+import 'glass_button.dart';
 import 'quizzie_bg.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -5,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
-import '../../app/app_elevation.dart';
 import '../../app/providers.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/widgets/app_dialog.dart';
@@ -86,7 +89,7 @@ class _QuizListTabState extends ConsumerState<QuizListTab> {
         context,
         'Could not load quizzes',
         Icons.cloud_off_outlined,
-        action: TextButton.icon(
+        action: AppButton.text(
           onPressed: () =>
               ref.invalidate(classroomQuizzesProvider(classroomId)),
           icon: const Icon(Icons.refresh),
@@ -169,26 +172,45 @@ class _QuizListTabState extends ConsumerState<QuizListTab> {
     );
   }
 
-  Widget _emptyState(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-    child: Column(
-      children: [
-        Icon(Icons.quiz_outlined, size: 48, color: AppColor.primary(context)),
-        const SizedBox(height: 14),
-        Text(
-          'No quizzes yet',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: AppColor.foreground(context),
+  Widget _emptyState(BuildContext context) => GlassBorder(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Column(
+        children: [
+          Icon(Icons.quiz_outlined, size: 48, color: AppColor.primary(context)),
+          const SizedBox(height: 14),
+          Text(
+            'No quizzes yet',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppColor.foreground(context),
+            ),
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Scheduled quizzes and live lobbies will show up here.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AppColor.textSecondary(context)),
-        ),
+          const SizedBox(height: 6),
+          Text(
+            'Scheduled quizzes and live lobbies will show up here.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: AppColor.textSecondary(context)),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _message(
+    BuildContext context,
+    String message,
+    IconData icon, {
+    required Widget action,
+  }) => Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 48, color: AppColor.textSecondary(context)),
+        const SizedBox(height: 12),
+        Text(message, style: TextStyle(color: AppColor.foreground(context))),
+        action,
       ],
     ),
   );
@@ -215,74 +237,12 @@ class _CreateQuizButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          decoration: BoxDecoration(
-            color: AppColor.background(context),
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: AppElevation.soft(context),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                'Create quiz',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColor.primary(context),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => GlassButton.icon(
+    onPressed: onTap,
+    icon: const Icon(Icons.add_rounded),
+    label: const Text('Create quiz'),
+  );
 }
-
-Widget _message(
-  BuildContext context,
-  String title,
-  IconData icon, {
-  String? subtitle,
-  Widget? action,
-}) => Center(
-  child: Padding(
-    padding: const EdgeInsets.all(28),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 44, color: AppColor.primary(context)),
-        const SizedBox(height: 14),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: AppColor.foreground(context),
-          ),
-        ),
-        if (subtitle != null) ...[
-          const SizedBox(height: 7),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColor.textSecondary(context)),
-          ),
-        ],
-        ?action,
-      ],
-    ),
-  ),
-);
 
 class _QuizCard extends ConsumerWidget {
   const _QuizCard({
@@ -363,9 +323,9 @@ class _QuizCard extends ConsumerWidget {
       decoration: BoxDecoration(
         color: AppColor.background(context),
         borderRadius: BorderRadius.circular(16),
-        boxShadow: AppElevation.soft(context),
       ),
       child: QuizzieBg(
+        variant: true,
         variation: QuizzieBgVariation.soft,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
@@ -483,7 +443,7 @@ class _QuizCard extends ConsumerWidget {
               if (status == 'lobby')
                 SizedBox(
                   width: double.infinity,
-                  child: FilledButton.icon(
+                  child: GlassButton.icon(
                     onPressed: () => _confirmJoin(context),
                     icon: const Icon(Icons.meeting_room_outlined),
                     label: const Text('Join lobby'),
@@ -492,7 +452,7 @@ class _QuizCard extends ConsumerWidget {
               else if (status == 'live')
                 SizedBox(
                   width: double.infinity,
-                  child: FilledButton.icon(
+                  child: GlassButton.icon(
                     onPressed: () => _confirmJoin(context),
                     icon: const Icon(Icons.replay_rounded),
                     label: const Text('Rejoin quiz'),
@@ -502,7 +462,7 @@ class _QuizCard extends ConsumerWidget {
               else if (status == 'ended' && staff && !quiz.isMini)
                 SizedBox(
                   width: double.infinity,
-                  child: FilledButton.icon(
+                  child: GlassButton.icon(
                     onPressed: () => _openIntegrity(context),
                     icon: const Icon(Icons.shield_outlined),
                     label: const Text('Review & results'),
@@ -512,7 +472,7 @@ class _QuizCard extends ConsumerWidget {
               else if (status == 'ended' && staff && quiz.isMini)
                 SizedBox(
                   width: double.infinity,
-                  child: FilledButton.icon(
+                  child: GlassButton.icon(
                     onPressed: () => _openResults(context, allResults: true),
                     icon: const Icon(Icons.analytics_outlined),
                     label: const Text('View results'),
@@ -524,12 +484,12 @@ class _QuizCard extends ConsumerWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    OutlinedButton.icon(
+                    GlassButton.icon(
                       onPressed: () => _openResults(context),
                       icon: const Icon(Icons.person_outline_rounded),
                       label: const Text('View your result'),
                     ),
-                    FilledButton.icon(
+                    GlassButton.icon(
                       onPressed: () => _openResults(context, allResults: true),
                       icon: const Icon(Icons.groups_outlined),
                       label: const Text('View all results'),
@@ -540,7 +500,7 @@ class _QuizCard extends ConsumerWidget {
               else if (status == 'ended')
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(
+                  child: GlassButton.icon(
                     onPressed: () => _openResults(context),
                     icon: const Icon(Icons.assignment_turned_in_outlined),
                     label: const Text('View result'),

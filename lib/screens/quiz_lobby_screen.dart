@@ -1,5 +1,6 @@
+import 'package:quizzie/core/widgets/app_button.dart';
+
 import '../core/widgets/quizzie_bg.dart';
-import '../app/app_elevation.dart';
 
 import 'dart:async';
 
@@ -341,7 +342,7 @@ class _LobbyView extends StatelessWidget {
                   ),
                 if (!busy && staff && !started) ...[
                   const SizedBox(height: 12),
-                  FilledButton.icon(
+                  AppButton.filled(
                     onPressed: starting ? null : onStart,
                     icon: const Icon(Icons.play_arrow),
                     label: Text(starting ? 'Starting…' : 'Start quiz'),
@@ -355,12 +356,12 @@ class _LobbyView extends StatelessWidget {
                   ),
                 ],
                 if (!busy && staff && started)
-                  OutlinedButton(
+                  AppButton.outlined(
                     onPressed: onEnd,
                     child: const Text('End quiz'),
                   ),
                 const SizedBox(height: 20),
-                OutlinedButton.icon(
+                AppButton.outlined(
                   onPressed: onLeave,
                   icon: const Icon(Icons.close),
                   label: const Text('Leave lobby'),
@@ -417,9 +418,9 @@ class _StaffQuestionsTab extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: AppColor.cardBackground(context),
                 borderRadius: BorderRadius.circular(14),
-                boxShadow: AppElevation.soft(context),
               ),
               child: QuizzieBg(
+                variant: true,
                 padding: const EdgeInsets.all(14),
                 variation: QuizzieBgVariation.subtle,
                 borderRadius: BorderRadius.circular(14),

@@ -1,5 +1,5 @@
+import 'glass_border.dart';
 import 'quizzie_avatar.dart';
-import '../../app/app_elevation.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -81,166 +81,171 @@ class AnnouncementCard extends StatelessWidget {
       ),
     ].where((button) => !isStaff || button.count > 0).toList();
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColor.cardBackground(context),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppElevation.soft(context),
-        border: isPinned
-            ? Border.all(color: AppColor.primary(context), width: 1.5)
-            : null,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (isPinned)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColor.primaryLight(context),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(15),
+    return GlassBorder(
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColor.cardBackground(context),
+          borderRadius: BorderRadius.circular(16),
+          border: isPinned
+              ? Border.all(color: AppColor.primary(context), width: 1.5)
+              : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isPinned)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColor.primaryLight(context),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(15),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.push_pin_rounded,
+                      size: 14,
+                      color: AppColor.primary(context),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'PINNED ANNOUNCEMENT',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: AppColor.primary(context),
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      _formatTime(announcement.createdAt),
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: AppColor.textSecondary(context),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: Row(
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.push_pin_rounded,
-                    size: 14,
-                    color: AppColor.primary(context),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'PINNED ANNOUNCEMENT',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: AppColor.primary(context),
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    _formatTime(announcement.createdAt),
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: AppColor.textSecondary(context),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    QuizzieAvatar(
-                      name: announcement.authorName,
-                      imageUrl: authorPfpUrl,
-                      radius: 16,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            announcement.authorName,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: AppColor.foreground(context),
+                  Row(
+                    children: [
+                      QuizzieAvatar(
+                        name: announcement.authorName,
+                        imageUrl: authorPfpUrl,
+                        radius: 16,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              announcement.authorName,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: AppColor.foreground(context),
+                              ),
                             ),
-                          ),
-                          Text(
-                            authorRole,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppColor.textSecondary(context),
+                            Text(
+                              authorRole,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColor.textSecondary(context),
+                              ),
                             ),
-                          ),
-                          if (!announcement.isRead)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 3),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColor.primaryLight(context),
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                child: Text(
-                                  'UNREAD',
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColor.primary(context),
-                                    letterSpacing: 0.4,
+                            if (!announcement.isRead)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 3),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColor.primaryLight(context),
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  child: Text(
+                                    'UNREAD',
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColor.primary(context),
+                                      letterSpacing: 0.4,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (!isPinned)
-                      Text(
-                        _formatTime(announcement.createdAt),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: AppColor.textSecondary(context),
+                          ],
                         ),
                       ),
-                    if (isStaff)
-                      IconButton(
-                        icon: Icon(
-                          isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                          color: isPinned
-                              ? AppColor.primary(context)
-                              : AppColor.textSecondary(context),
-                          size: 20,
-                        ),
-                        onPressed: onPinToggle,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (announcement.content.isNotEmpty)
-                  Text(
-                    announcement.content,
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.5,
-                      color: AppColor.foreground(context),
-                    ),
-                  ),
-                const SizedBox(height: 16),
-                if (announcement.attachments.isNotEmpty) ...[
-                  Column(
-                    children: announcement.attachments
-                        .map(
-                          (att) => AttachmentRowWidget(
-                            attachment: att,
-                            classroomId: classroomId,
+                      if (!isPinned)
+                        Text(
+                          _formatTime(announcement.createdAt),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppColor.textSecondary(context),
                           ),
-                        )
-                        .toList(),
+                        ),
+                      if (isStaff)
+                        IconButton(
+                          icon: Icon(
+                            isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+                            color: isPinned
+                                ? AppColor.primary(context)
+                                : AppColor.textSecondary(context),
+                            size: 20,
+                          ),
+                          onPressed: onPinToggle,
+                        ),
+                    ],
                   ),
+                  const SizedBox(height: 12),
+                  if (announcement.content.isNotEmpty)
+                    Text(
+                      announcement.content,
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: AppColor.foreground(context),
+                      ),
+                    ),
                   const SizedBox(height: 16),
+                  if (announcement.attachments.isNotEmpty) ...[
+                    Column(
+                      children: announcement.attachments
+                          .map(
+                            (att) => AttachmentRowWidget(
+                              attachment: att,
+                              classroomId: classroomId,
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  // If Staff, only show reactions if they exist. If Student, always show.
+                  if (!isStaff || reactionButtons.isNotEmpty)
+                    Wrap(spacing: 8, runSpacing: 8, children: reactionButtons),
                 ],
-                // If Staff, only show reactions if they exist. If Student, always show.
-                if (!isStaff || reactionButtons.isNotEmpty)
-                  Wrap(spacing: 8, runSpacing: 8, children: reactionButtons),
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -277,38 +282,34 @@ class _ReactionButton extends StatelessWidget {
     // LOGIC: If staff, don't make it interactive.
     return GestureDetector(
       onTap: isStaff ? null : onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColor.primaryLight(context)
-              : AppColor.background(context),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected
-                ? AppColor.primary(context)
-                : AppColor.border(context),
+      child: GlassBorder(
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 14)),
-            if (count > 0) ...[
-              const SizedBox(width: 6),
-              Text(
-                count.toString(),
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: isSelected
-                      ? AppColor.primary(context)
-                      : AppColor.textSecondary(context),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 14)),
+              if (count > 0) ...[
+                const SizedBox(width: 6),
+                Text(
+                  count.toString(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: isSelected
+                        ? AppColor.primary(context)
+                        : AppColor.textSecondary(context),
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

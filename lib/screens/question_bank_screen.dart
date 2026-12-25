@@ -1,10 +1,12 @@
+import '../core/widgets/floating_icon_button.dart';
 import '../core/widgets/app_field.dart';
+import '../core/widgets/quizzie_bg.dart';
+import '../core/widgets/glass_border.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/app_colors.dart';
-import '../app/app_elevation.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/app_notification.dart';
 import '../data/models/question.dart';
@@ -25,6 +27,7 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen>
   final _searchController = TextEditingController();
   String _searchQuery = '';
   String? _selectedTopicId; // null = All
+  final _questionOrder = QuestionBankOrder();
 
   // Scroll / FAB state
   bool _isFabVisible = true;
@@ -283,273 +286,308 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen>
             position: _slideAnimation,
             child: Scaffold(
               backgroundColor: AppColor.background(context),
-              appBar: AppBar(
-                backgroundColor: AppColor.background(context),
-                elevation: 0,
-                title: Text(
-                  'Question Bank',
-                  style: TextStyle(
-                    color: AppColor.foreground(context),
-                    fontWeight: FontWeight.w800,
-                    fontSize: 22,
-                  ),
-                ),
-                actions: [
-                  IconButton(
-                    icon: Icon(
-                      Icons.analytics_outlined,
-                      color: AppColor.textSecondary(context),
-                    ),
-                    onPressed: () {},
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ),
-              body: state.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(
-                  child: Text(
-                    'Error: $e',
-                    style: TextStyle(color: AppColor.foreground(context)),
-                  ),
-                ),
-                data: (data) {
-                  final filteredQuestions = data.questions.where((q) {
-                    final matchesTopic =
-                        _selectedTopicId == null ||
-                        q.topicId == _selectedTopicId;
-                    final matchesSearch =
-                        _searchQuery.isEmpty ||
-                        q.text.toLowerCase().contains(_searchQuery);
-                    return matchesTopic && matchesSearch;
-                  }).toList();
+              body: Stack(
+                fit: StackFit.expand,
+                children: [
+                  SafeArea(
+                    child: state.when(
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
+                      error: (e, _) => Center(
+                        child: Text(
+                          'Error: $e',
+                          style: TextStyle(color: AppColor.foreground(context)),
+                        ),
+                      ),
+                      data: (data) {
+                        final filteredQuestions = _questionOrder
+                            .apply(data.questions)
+                            .where((q) {
+                              final matchesTopic =
+                                  _selectedTopicId == null ||
+                                  q.topicId == _selectedTopicId;
+                              final matchesSearch =
+                                  _searchQuery.isEmpty ||
+                                  q.text.toLowerCase().contains(_searchQuery);
+                              return matchesTopic && matchesSearch;
+                            })
+                            .toList();
 
-                  return NotificationListener<ScrollNotification>(
-                    onNotification: _handleScroll,
-                    child: Stack(
-                      children: [
-                        CustomScrollView(
-                          controller: _scrollController,
-                          slivers: [
-                            // Topic filter chips
-                            SliverToBoxAdapter(
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                ),
-                                child: Row(
-                                  children: [
-                                    _buildTopicChip(context, 'All', null),
-                                    ...data.topics.map(
-                                      (t) => _buildTopicChip(
-                                        context,
-                                        t.name,
-                                        t.id,
+                        return NotificationListener<ScrollNotification>(
+                          onNotification: _handleScroll,
+                          child: Stack(
+                            children: [
+                              CustomScrollView(
+                                controller: _scrollController,
+                                slivers: [
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(height: 64),
+                                  ),
+                                  // Topic filter chips
+                                  SliverToBoxAdapter(
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24,
                                       ),
-                                    ),
-                                    ActionChip(
-                                      avatar: Icon(
-                                        Icons.add,
-                                        size: 16,
-                                        color: AppColor.primary(context),
-                                      ),
-                                      label: Text(
-                                        'New Topic',
-                                        style: TextStyle(
-                                          color: AppColor.primary(context),
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      backgroundColor: Colors.transparent,
-                                      side: const BorderSide(
-                                        color: Colors.transparent,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      onPressed: () async {
-                                        final formKey = GlobalKey<FormState>();
-                                        var name = '';
-                                        final saved =
-                                            await AppDialog.show<String>(
-                                              context: context,
-                                              title: 'New Topic',
-                                              formKey: formKey,
-                                              content: AppField(
-                                                child: TextFormField(
-                                                  autofocus: true,
-                                                  decoration:
-                                                      AppField.decoration(
-                                                        context,
-                                                        labelText: "Topic Name",
-                                                      ),
-                                                  onChanged: (v) => name = v,
-                                                  validator: (v) =>
-                                                      v == null ||
-                                                          v.trim().isEmpty
-                                                      ? 'Required'
-                                                      : null,
+                                      child: Row(
+                                        children: [
+                                          _buildTopicChip(context, 'All', null),
+                                          ...data.topics.map(
+                                            (t) => _buildTopicChip(
+                                              context,
+                                              t.name,
+                                              t.id,
+                                            ),
+                                          ),
+                                          GlassBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                            child: ActionChip(
+                                              avatar: Icon(
+                                                Icons.add,
+                                                size: 16,
+                                                color: AppColor.primary(
+                                                  context,
                                                 ),
                                               ),
-                                              confirmText: 'Add',
-                                              onConfirm: () async =>
-                                                  name.trim(),
-                                            );
-                                        if (saved != null && mounted) {
-                                          await ref
-                                              .read(
-                                                questionBankProvider(
-                                                  widget.classroomId,
-                                                ).notifier,
-                                              )
-                                              .addTopic(saved);
-                                        }
-                                      },
-                                    ),
-                                    const SizedBox(width: 24),
-                                  ],
-                                ),
-                              ),
-                            ),
-
-                            // Question list
-                            SliverPadding(
-                              padding: const EdgeInsets.fromLTRB(
-                                24,
-                                16,
-                                24,
-                                120,
-                              ),
-                              sliver: filteredQuestions.isEmpty
-                                  ? SliverFillRemaining(
-                                      child: Center(
-                                        child: Text(
-                                          data.questions.isEmpty
-                                              ? 'Your Question Bank is empty.'
-                                                    '\nTap + to get started.'
-                                              : 'No questions match your filter.',
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: AppColor.textSecondary(
-                                              context,
+                                              label: Text(
+                                                'New Topic',
+                                                style: TextStyle(
+                                                  color: AppColor.primary(
+                                                    context,
+                                                  ),
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              backgroundColor:
+                                                  Colors.transparent,
+                                              side: const BorderSide(
+                                                color: Colors.transparent,
+                                              ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                              ),
+                                              onPressed: () async {
+                                                final formKey =
+                                                    GlobalKey<FormState>();
+                                                var name = '';
+                                                final saved =
+                                                    await AppDialog.show<
+                                                      String
+                                                    >(
+                                                      context: context,
+                                                      title: 'New Topic',
+                                                      formKey: formKey,
+                                                      content: AppField(
+                                                        child: TextFormField(
+                                                          autofocus: true,
+                                                          decoration:
+                                                              AppField.decoration(
+                                                                context,
+                                                                labelText: "Topic Name",
+                                                              ),
+                                                          onChanged: (v) =>
+                                                              name = v,
+                                                          validator: (v) =>
+                                                              v == null ||
+                                                                  v
+                                                                      .trim()
+                                                                      .isEmpty
+                                                              ? 'Required'
+                                                              : null,
+                                                        ),
+                                                      ),
+                                                      confirmText: 'Add',
+                                                      onConfirm: () async =>
+                                                          name.trim(),
+                                                    );
+                                                if (saved != null && mounted) {
+                                                  await ref
+                                                      .read(
+                                                        questionBankProvider(
+                                                          widget.classroomId,
+                                                        ).notifier,
+                                                      )
+                                                      .addTopic(saved);
+                                                }
+                                              },
                                             ),
-                                            fontSize: 16,
                                           ),
-                                        ),
+                                          const SizedBox(width: 24),
+                                        ],
                                       ),
-                                    )
-                                  : _AnimatedQuestionSliverList(
-                                      questions: filteredQuestions,
-                                      itemBuilder: (context, q, animation) {
-                                        final topic = data.topics
-                                            .where((t) => t.id == q.topicId)
-                                            .firstOrNull;
-                                        return SizeTransition(
-                                          sizeFactor: animation,
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(
-                                              bottom: 16,
-                                            ),
-                                            child: _QuestionCard(
-                                              question: q,
-                                              topicName:
-                                                  topic?.name ??
-                                                  'Uncategorized',
-                                              onToggleStatus: (val) => ref
-                                                  .read(
-                                                    questionBankProvider(
-                                                      widget.classroomId,
-                                                    ).notifier,
-                                                  )
-                                                  .toggleStatus(q, val),
-                                              onEdit: () =>
-                                                  _openEditor(question: q),
-                                              onDelete: () => _confirmDelete(q),
-                                            ),
-                                          ),
-                                        );
-                                      },
                                     ),
-                            ),
-                          ],
-                        ),
-
-                        // ---- FABs (same workflow as details screen) ----
-                        // New Question FAB — hides when scrolling down,
-                        // slides up above Back-to-Top when that's visible.
-                        AnimatedPositioned(
-                          duration: const Duration(milliseconds: 350),
-                          curve: Curves.easeInOutCubic,
-                          bottom: !_isFabVisible
-                              ? -80
-                              : (_showBackToTop ? 100 : 24),
-                          right: 24,
-                          child: IgnorePointer(
-                            ignoring: !_isFabVisible || _isEditorOpen,
-                            child: AnimatedOpacity(
-                              opacity: (_isFabVisible && !_isEditorOpen)
-                                  ? 1
-                                  : 0,
-                              duration: Duration(
-                                milliseconds: _isEditorOpen ? 0 : 250,
-                              ),
-                              child: AnimatedScale(
-                                scale: (_isFabVisible && !_isEditorOpen)
-                                    ? 1
-                                    : 0,
-                                duration: Duration(
-                                  milliseconds: _isEditorOpen ? 0 : 250,
-                                ),
-                                child: _SmallFloatingActionButton(
-                                  key: _newQFabKey,
-                                  onPressed: () => _openEditor(),
-                                  backgroundColor: AppColor.primary(context),
-                                  foregroundColor: Colors.white,
-                                  tooltip: 'New Question',
-                                  icon: Icons.add,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        // Back to Top FAB — appears after 120px, hides when
-                        // editor is open.
-                        AnimatedPositioned(
-                          duration: const Duration(milliseconds: 350),
-                          curve: Curves.easeInOutCubic,
-                          bottom: _showBackToTop ? 24 : -80,
-                          right: 24,
-                          child: IgnorePointer(
-                            ignoring: !_showBackToTop || _isEditorOpen,
-                            child: AnimatedOpacity(
-                              opacity: (_showBackToTop && !_isEditorOpen)
-                                  ? 1
-                                  : 0,
-                              duration: const Duration(milliseconds: 250),
-                              child: AnimatedScale(
-                                scale: (_showBackToTop && !_isEditorOpen)
-                                    ? 1
-                                    : 0,
-                                duration: const Duration(milliseconds: 250),
-                                child: _SmallFloatingActionButton(
-                                  onPressed: _scrollToTop,
-                                  backgroundColor: AppColor.cardBackground(
-                                    context,
                                   ),
-                                  foregroundColor: AppColor.primary(context),
-                                  tooltip: 'Back to top',
-                                  icon: Icons.arrow_upward_rounded,
+
+                                  // Question list
+                                  SliverPadding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      24,
+                                      16,
+                                      24,
+                                      120,
+                                    ),
+                                    sliver: filteredQuestions.isEmpty
+                                        ? SliverFillRemaining(
+                                            child: Center(
+                                              child: Text(
+                                                data.questions.isEmpty
+                                                    ? 'Your Question Bank is empty.'
+                                                          '\nTap + to get started.'
+                                                    : 'No questions match your filter.',
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  color: AppColor.textSecondary(
+                                                    context,
+                                                  ),
+                                                  fontSize: 16,
+                                                ),
+                                              ),
+                                            ),
+                                          )
+                                        : _AnimatedQuestionSliverList(
+                                            questions: filteredQuestions,
+                                            itemBuilder: (context, q, animation) {
+                                              final topic = data.topics
+                                                  .where(
+                                                    (t) => t.id == q.topicId,
+                                                  )
+                                                  .firstOrNull;
+                                              return SizeTransition(
+                                                sizeFactor: animation,
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                        bottom: 16,
+                                                      ),
+                                                  child: _QuestionCard(
+                                                    question: q,
+                                                    topicName:
+                                                        topic?.name ??
+                                                        'Uncategorized',
+                                                    onToggleStatus: (val) => ref
+                                                        .read(
+                                                          questionBankProvider(
+                                                            widget.classroomId,
+                                                          ).notifier,
+                                                        )
+                                                        .toggleStatus(q, val),
+                                                    onEdit: () => _openEditor(
+                                                      question: q,
+                                                    ),
+                                                    onDelete: () =>
+                                                        _confirmDelete(q),
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                  ),
+                                ],
+                              ),
+
+                              // ---- FABs (same workflow as details screen) ----
+                              // New Question FAB — hides when scrolling down,
+                              // slides up above Back-to-Top when that's visible.
+                              AnimatedPositioned(
+                                duration: const Duration(milliseconds: 350),
+                                curve: Curves.easeInOutCubic,
+                                bottom: !_isFabVisible
+                                    ? -80
+                                    : (_showBackToTop ? 100 : 24),
+                                right: 24,
+                                child: IgnorePointer(
+                                  ignoring: !_isFabVisible || _isEditorOpen,
+                                  child: AnimatedOpacity(
+                                    opacity: (_isFabVisible && !_isEditorOpen)
+                                        ? 1
+                                        : 0,
+                                    duration: Duration(
+                                      milliseconds: _isEditorOpen ? 0 : 250,
+                                    ),
+                                    child: AnimatedScale(
+                                      scale: (_isFabVisible && !_isEditorOpen)
+                                          ? 1
+                                          : 0,
+                                      duration: Duration(
+                                        milliseconds: _isEditorOpen ? 0 : 250,
+                                      ),
+                                      child: GlassFab(
+                                        key: _newQFabKey,
+                                        onPressed: () => _openEditor(),
+                                        backgroundColor: AppColor.primary(
+                                          context,
+                                        ),
+                                        foregroundColor: Colors.white,
+                                        tooltip: 'New Question',
+                                        icon: Icons.add,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+
+                              // Back to Top FAB — appears after 120px, hides when
+                              // editor is open.
+                              AnimatedPositioned(
+                                duration: const Duration(milliseconds: 350),
+                                curve: Curves.easeInOutCubic,
+                                bottom: _showBackToTop ? 24 : -80,
+                                right: 24,
+                                child: IgnorePointer(
+                                  ignoring: !_showBackToTop || _isEditorOpen,
+                                  child: AnimatedOpacity(
+                                    opacity: (_showBackToTop && !_isEditorOpen)
+                                        ? 1
+                                        : 0,
+                                    duration: const Duration(milliseconds: 250),
+                                    child: AnimatedScale(
+                                      scale: (_showBackToTop && !_isEditorOpen)
+                                          ? 1
+                                          : 0,
+                                      duration: const Duration(
+                                        milliseconds: 250,
+                                      ),
+                                      child: GlassFab(
+                                        onPressed: _scrollToTop,
+                                        backgroundColor:
+                                            AppColor.cardBackground(context),
+                                        foregroundColor: AppColor.primary(
+                                          context,
+                                        ),
+                                        tooltip: 'Back to top',
+                                        icon: Icons.arrow_upward_rounded,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
-                  );
-                },
+                  ),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    child: SafeArea(
+                      right: false,
+                      bottom: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                        child: FloatingIconButton(
+                          icon: Icons.arrow_back_rounded,
+                          tooltip: 'Back',
+                          onPressed: () => Navigator.of(context).maybePop(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -606,22 +644,27 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen>
         onLongPress: topicId == null
             ? null
             : () => _renameTopic(topicId, label),
-        child: ChoiceChip(
-          label: Text(label),
-          selected: isSelected,
-          onSelected: (val) =>
-              setState(() => _selectedTopicId = val ? topicId : null),
-          selectedColor: AppColor.primary(context),
-          backgroundColor: Colors.transparent,
-          labelStyle: TextStyle(
-            color: isSelected ? Colors.white : AppColor.textSecondary(context),
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+        child: GlassBorder(
+          borderRadius: BorderRadius.circular(20),
+          child: ChoiceChip(
+            label: Text(label),
+            selected: isSelected,
+            onSelected: (val) =>
+                setState(() => _selectedTopicId = val ? topicId : null),
+            selectedColor: AppColor.primary(context),
+            backgroundColor: Colors.transparent,
+            labelStyle: TextStyle(
+              color: isSelected
+                  ? Colors.white
+                  : AppColor.textSecondary(context),
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            ),
+            side: const BorderSide(color: Colors.transparent),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            showCheckmark: false,
           ),
-          side: const BorderSide(color: Colors.transparent),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          showCheckmark: false,
         ),
       ),
     );
@@ -651,14 +694,11 @@ class _QuestionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isActive = question.status == 'active';
 
-    return Container(
+    return QuizzieBg(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColor.background(context),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.transparent, width: 1.0),
-        boxShadow: AppElevation.medium(context),
-      ),
+      variant: true,
+      variation: QuizzieBgVariation.subtle,
+      borderRadius: BorderRadius.circular(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -739,63 +779,66 @@ class _QuestionCard extends StatelessWidget {
                   final isCorrect = index == question.correctIndex;
                   return SizedBox(
                     width: itemWidth,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isCorrect
-                            ? Colors.green.withValues(alpha: 0.15)
-                            : AppColor.primaryLight(context),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              color: isCorrect
-                                  ? Colors.green
-                                  : AppColor.primary(context),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: Text(
-                                String.fromCharCode(65 + index),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
+                    child: GlassBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isCorrect
+                              ? Colors.green.withValues(alpha: 0.15)
+                              : AppColor.primaryLight(context),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                color: isCorrect
+                                    ? Colors.green
+                                    : AppColor.primary(context),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  String.fromCharCode(65 + index),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              question.options[index],
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: isCorrect
-                                    ? Colors.green.shade800
-                                    : AppColor.foreground(context),
-                                fontWeight: isCorrect
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                question.options[index],
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: isCorrect
+                                      ? Colors.green.shade800
+                                      : AppColor.foreground(context),
+                                  fontWeight: isCorrect
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                ),
                               ),
                             ),
-                          ),
-                          if (isCorrect)
-                            const Icon(
-                              Icons.check_circle,
-                              color: Colors.green,
-                              size: 18,
-                            ),
-                        ],
+                            if (isCorrect)
+                              const Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
+                                size: 18,
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   );
@@ -822,10 +865,13 @@ class _QuestionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Switch(
-                value: isActive,
-                onChanged: onToggleStatus,
-                activeThumbColor: Colors.green,
+              GlassBorder(
+                borderRadius: BorderRadius.circular(24),
+                child: Switch(
+                  value: isActive,
+                  onChanged: onToggleStatus,
+                  activeThumbColor: Colors.green,
+                ),
               ),
             ],
           ),
@@ -863,6 +909,30 @@ class _QuestionCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class QuestionBankOrder {
+  final _positions = <String, int>{};
+
+  List<QuestionModel> apply(List<QuestionModel> questions) {
+    if (_positions.isEmpty) {
+      final initial = [...questions]
+        ..sort((a, b) {
+          final status = (a.status == 'active' ? 0 : 1).compareTo(
+            b.status == 'active' ? 0 : 1,
+          );
+          return status != 0 ? status : b.createdAt.compareTo(a.createdAt);
+        });
+      for (final question in initial) {
+        _positions[question.id] = _positions.length;
+      }
+    }
+    for (final question in questions) {
+      _positions.putIfAbsent(question.id, () => _positions.length);
+    }
+    return [...questions]
+      ..sort((a, b) => _positions[a.id]!.compareTo(_positions[b.id]!));
   }
 }
 
@@ -967,48 +1037,3 @@ class _AnimatedQuestionSliverListState
 // ---------------------------------------------------------------------------
 // Small FAB (matches classroom detail screen: 64 outer / 40 inner / icon 24)
 // ---------------------------------------------------------------------------
-
-class _SmallFloatingActionButton extends StatelessWidget {
-  final VoidCallback onPressed;
-  final Color backgroundColor;
-  final Color foregroundColor;
-  final String tooltip;
-  final IconData icon;
-
-  const _SmallFloatingActionButton({
-    super.key,
-    required this.onPressed,
-    required this.backgroundColor,
-    required this.foregroundColor,
-    required this.tooltip,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
-          customBorder: const CircleBorder(),
-          child: SizedBox.square(
-            dimension: 64,
-            child: Center(
-              child: Material(
-                color: backgroundColor,
-                elevation: 6,
-                shape: const CircleBorder(),
-                child: SizedBox.square(
-                  dimension: 40,
-                  child: Icon(icon, color: foregroundColor, size: 24),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

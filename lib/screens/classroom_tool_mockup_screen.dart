@@ -1,3 +1,4 @@
+import 'package:quizzie/core/widgets/app_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app_colors.dart';
@@ -203,7 +204,7 @@ class ClassroomToolMockupScreen extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 8),
-          FilledButton.icon(
+          AppButton.filled(
             onPressed: null,
             icon: const Icon(Icons.save_outlined),
             label: const Text('Save question'),

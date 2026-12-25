@@ -1,6 +1,7 @@
+import 'package:quizzie/core/widgets/app_button.dart';
+
 import '../core/widgets/quizzie_bg.dart';
 import '../core/widgets/quizzie_avatar.dart';
-import '../app/app_elevation.dart';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -407,9 +408,9 @@ class _MetricCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
-        boxShadow: AppElevation.soft(context),
       ),
       child: QuizzieBg(
+        variant: true,
         padding: const EdgeInsets.all(14),
         variation: QuizzieBgVariation.subtle,
         borderRadius: BorderRadius.circular(16),
@@ -572,9 +573,9 @@ class _HardQuestionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
-        boxShadow: AppElevation.soft(context),
       ),
       child: QuizzieBg(
+        variant: true,
         variation: QuizzieBgVariation.subtle,
         borderRadius: BorderRadius.circular(16),
         child: Column(
@@ -772,13 +773,11 @@ class _MiniStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return QuizzieBg(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColor.background(context),
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: AppElevation.soft(context),
-      ),
+      variation: QuizzieBgVariation.subtle,
+      doodle: false,
+      borderRadius: BorderRadius.circular(10),
       child: Column(
         children: [
           Text(
@@ -822,32 +821,32 @@ class _SearchSortBar extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Container(
+          child: SizedBox(
             height: 44,
-            decoration: BoxDecoration(
-              color: AppColor.cardBackground(context),
+            child: QuizzieBg(
+              variation: QuizzieBgVariation.subtle,
+              doodle: false,
               borderRadius: BorderRadius.circular(12),
-              boxShadow: AppElevation.soft(context),
-            ),
-            child: TextField(
-              controller: controller,
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColor.foreground(context),
-              ),
-              decoration: InputDecoration(
-                hintText: 'Search student…',
-                hintStyle: TextStyle(
+              child: TextField(
+                controller: controller,
+                style: TextStyle(
                   fontSize: 14,
-                  color: AppColor.textSecondary(context),
+                  color: AppColor.foreground(context),
                 ),
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  size: 18,
-                  color: AppColor.textSecondary(context),
+                decoration: InputDecoration(
+                  hintText: 'Search student…',
+                  hintStyle: TextStyle(
+                    fontSize: 14,
+                    color: AppColor.textSecondary(context),
+                  ),
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    size: 18,
+                    color: AppColor.textSecondary(context),
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 ),
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),
@@ -908,12 +907,10 @@ class _StudentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (avgColor, avgBg) = _accuracyColors(student.averagePercent);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColor.cardBackground(context),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: AppElevation.soft(context),
-      ),
+    return QuizzieBg(
+      variation: QuizzieBgVariation.subtle,
+      variant: true,
+      borderRadius: BorderRadius.circular(16),
       child: Theme(
         data: Theme.of(context).copyWith(
           dividerColor: Colors.transparent,
@@ -1071,13 +1068,11 @@ class _SmallStatChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return QuizzieBg(
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-      decoration: BoxDecoration(
-        color: AppColor.background(context),
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: AppElevation.soft(context),
-      ),
+      variation: QuizzieBgVariation.subtle,
+      doodle: false,
+      borderRadius: BorderRadius.circular(8),
       child: Column(
         children: [
           Text(
@@ -1110,74 +1105,74 @@ class _AttemptRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final (scoreColor, scoreBg) = _accuracyColors(attempt.percent);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColor.background(context),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: QuizzieBg(
+        padding: const EdgeInsets.all(10),
+        variation: QuizzieBgVariation.subtle,
+        variant: true,
         borderRadius: BorderRadius.circular(10),
-        boxShadow: AppElevation.soft(context),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            decoration: BoxDecoration(
-              color: AppColor.primaryLight(context),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              attempt.quizType,
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w800,
-                color: AppColor.primary(context),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppColor.primaryLight(context),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                attempt.quizType,
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                  color: AppColor.primary(context),
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  attempt.quizTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColor.foreground(context),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    attempt.quizTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColor.foreground(context),
+                    ),
                   ),
-                ),
-                Text(
-                  '${attempt.score}/${attempt.total} · '
-                  '${attempt.endedAt == null ? 'Date unavailable' : _formatDate(attempt.endedAt!)}',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: AppColor.textSecondary(context),
+                  Text(
+                    '${attempt.score}/${attempt.total} · '
+                    '${attempt.endedAt == null ? 'Date unavailable' : _formatDate(attempt.endedAt!)}',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: AppColor.textSecondary(context),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: scoreBg,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              '${attempt.percent}%',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: scoreColor,
+                ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: scoreBg,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                '${attempt.percent}%',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: scoreColor,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1193,17 +1188,20 @@ class _EmptySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColor.cardBackground(context),
+      child: QuizzieBg(
+        padding: const EdgeInsets.all(18),
+        variation: QuizzieBgVariation.subtle,
+        variant: true,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: AppElevation.soft(context),
-      ),
-      child: Text(
-        message,
-        style: TextStyle(fontSize: 13, color: AppColor.textSecondary(context)),
+        child: Text(
+          message,
+          style: TextStyle(
+            fontSize: 13,
+            color: AppColor.textSecondary(context),
+          ),
+        ),
       ),
     );
   }
@@ -1242,7 +1240,7 @@ class _ErrorState extends StatelessWidget {
               style: TextStyle(color: AppColor.textSecondary(context)),
             ),
             const SizedBox(height: 14),
-            FilledButton.icon(
+            AppButton.filled(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
               label: const Text('Try again'),

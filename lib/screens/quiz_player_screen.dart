@@ -1,3 +1,5 @@
+import 'package:quizzie/core/widgets/app_button.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -41,13 +43,16 @@ class _QuizPlayerScreenState extends ConsumerState<QuizPlayerScreen> {
     hub.on('MiniQuizEnded', (_) => _ended());
     hub.on('QuizRejoined', _rejoined);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      try { await hub.join(widget.quiz.id); } catch (_) {}
+      try {
+        await hub.join(widget.quiz.id);
+      } catch (_) {}
       if (mounted) await _load();
     });
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       final q = _state?.question;
       if (q == null || !mounted) return;
-      final left = (q.endsAt.difference(DateTime.now()).inMilliseconds / 1000).ceil();
+      final left = (q.endsAt.difference(DateTime.now()).inMilliseconds / 1000)
+          .ceil();
       if (left != _seconds) {
         setState(() => _seconds = left.clamp(0, 999999).toInt());
       }
@@ -111,7 +116,15 @@ class _QuizPlayerScreenState extends ConsumerState<QuizPlayerScreen> {
         setState(() {
           _state = next;
           _selected = next.selectedIndex;
-          _seconds = ((next.question?.endsAt.difference(DateTime.now()).inMilliseconds ?? 0) / 1000).ceil().clamp(0, 999999).toInt();
+          _seconds =
+              ((next.question?.endsAt
+                              .difference(DateTime.now())
+                              .inMilliseconds ??
+                          0) /
+                      1000)
+                  .ceil()
+                  .clamp(0, 999999)
+                  .toInt();
           _expired = false;
         });
       }
@@ -229,7 +242,7 @@ class _QuizPlayerScreenState extends ConsumerState<QuizPlayerScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                FilledButton(
+                AppButton.filled(
                   onPressed: _loading || _selected == null ? null : _submit,
                   child: _loading
                       ? const CircularProgressIndicator()

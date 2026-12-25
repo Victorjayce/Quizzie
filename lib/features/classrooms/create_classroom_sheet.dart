@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/app_colors.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/widgets/glass_button.dart';
 import '../../data/models/classroom.dart';
 import 'classrooms_notifier.dart';
 
@@ -143,15 +144,8 @@ class _CreateClassroomSheetState extends ConsumerState<CreateClassroomSheet> {
                   const SizedBox(height: 24),
                   SizedBox(
                     height: 52,
-                    child: ElevatedButton(
+                    child: GlassButton(
                       onPressed: _isCreating ? null : _createClassroom,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColor.primary(context),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
                       child: _isCreating
                           ? const SizedBox(
                               width: 20,

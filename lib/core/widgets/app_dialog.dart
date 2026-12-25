@@ -1,3 +1,7 @@
+import 'package:quizzie/core/widgets/app_button.dart';
+
+import 'glass_border.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_colors.dart';
@@ -114,139 +118,141 @@ class _AppDialogWrapperState<T> extends State<_AppDialogWrapper<T>> {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           child: Material(
             color: Colors.transparent,
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 400),
-              decoration: BoxDecoration(
-                color: AppColor.cardBackground(context),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: AppColor.primary(context).withValues(alpha: 0.10),
-                  width: 1.5,
+            child: GlassBorder(
+              borderRadius: BorderRadius.circular(24),
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 400),
+                decoration: BoxDecoration(
+                  color: AppColor.cardBackground(context),
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF3B36D9).withValues(alpha: 0.1),
+                      blurRadius: 40,
+                      offset: const Offset(0, 16),
+                    ),
+                  ],
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF3B36D9).withValues(alpha: 0.1),
-                    blurRadius: 40,
-                    offset: const Offset(0, 16),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      widget.title,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: AppColor.foreground(context),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        widget.title,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: AppColor.foreground(context),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                    // Disable interaction with content while loading
-                    AbsorbPointer(
-                      absorbing: _isLoading,
-                      child: Opacity(
-                        opacity: _isLoading ? 0.5 : 1.0,
-                        child: widget.formKey != null
-                            ? Form(
-                                key: widget.formKey,
-                                onChanged: () {
-                                  if (_showValidationMessage) {
-                                    setState(
-                                      () => _showValidationMessage = false,
-                                    );
-                                  }
-                                },
-                                child: widget.content,
-                              )
-                            : widget.content,
+                      // Disable interaction with content while loading
+                      AbsorbPointer(
+                        absorbing: _isLoading,
+                        child: Opacity(
+                          opacity: _isLoading ? 0.5 : 1.0,
+                          child: widget.formKey != null
+                              ? Form(
+                                  key: widget.formKey,
+                                  onChanged: () {
+                                    if (_showValidationMessage) {
+                                      setState(
+                                        () => _showValidationMessage = false,
+                                      );
+                                    }
+                                  },
+                                  child: widget.content,
+                                )
+                              : widget.content,
+                        ),
                       ),
-                    ),
 
-                    if (_showValidationMessage) ...[
-                      const SizedBox(height: 8),
-                      const Row(
-                        children: [
-                          Icon(
-                            Icons.error_outline_rounded,
-                            color: Color(0xFFE53935),
-                            size: 18,
-                          ),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Please complete the required fields and fix the highlighted errors.',
-                              style: TextStyle(
-                                color: Color(0xFFE53935),
-                                fontSize: 12,
+                      if (_showValidationMessage) ...[
+                        const SizedBox(height: 8),
+                        const Row(
+                          children: [
+                            Icon(
+                              Icons.error_outline_rounded,
+                              color: Color(0xFFE53935),
+                              size: 18,
+                            ),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Please complete the required fields and fix the highlighted errors.',
+                                style: TextStyle(
+                                  color: Color(0xFFE53935),
+                                  fontSize: 12,
+                                ),
                               ),
                             ),
+                          ],
+                        ),
+                      ],
+
+                      const SizedBox(height: 28),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          AppButton.text(
+                            onPressed: _isLoading
+                                ? null
+                                : () {
+                                    FocusManager.instance.primaryFocus
+                                        ?.unfocus();
+                                    Navigator.pop(context);
+                                  },
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColor.textSecondary(context),
+                            ),
+                            child: Text(
+                              widget.cancelText,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          AppButton.filled(
+                            onPressed: _isLoading ? null : _handleConfirm,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColor.primary(context),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 12,
+                              ),
+                              elevation: 2,
+                              disabledBackgroundColor: AppColor.primary(context)
+                                  .withValues(alpha: 0.6),
+                            ),
+                            child: _isLoading
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Text(
+                                    widget.confirmText,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                           ),
                         ],
                       ),
                     ],
-
-                    const SizedBox(height: 28),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: _isLoading
-                              ? null
-                              : () {
-                                  FocusManager.instance.primaryFocus?.unfocus();
-                                  Navigator.pop(context);
-                                },
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColor.textSecondary(context),
-                          ),
-                          child: Text(
-                            widget.cancelText,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        ElevatedButton(
-                          onPressed: _isLoading ? null : _handleConfirm,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColor.primary(context),
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 12,
-                            ),
-                            elevation: 2,
-                            disabledBackgroundColor: AppColor.primary(context)
-                                .withValues(alpha: 0.6),
-                          ),
-                          child: _isLoading
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : Text(
-                                  widget.confirmText,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

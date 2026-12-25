@@ -9,6 +9,7 @@ import 'app/router.dart';
 import 'core/sethub.dart';
 import 'core/realtime/classroom_hub_client.dart';
 import 'core/widgets/app_dialog.dart';
+import 'core/widgets/glass_border.dart';
 import 'data/models/classroom.dart';
 import 'features/auth/auth_notifier.dart';
 import 'features/classrooms/classrooms_notifier.dart';
@@ -70,11 +71,13 @@ class _QuizzieAppState extends ConsumerState<QuizzieApp> {
       }
       final rooms = ref.watch(classroomsProvider);
       ref.listen(classroomsProvider, (_, next) {
-        if (!next.isLoading && next.hasValue) _syncAndPreloadClassrooms(next.value!);
+        if (!next.isLoading && next.hasValue)
+          _syncAndPreloadClassrooms(next.value!);
       });
       final hub = ref.read(classroomHubClientProvider);
       hub.onReconnected = () => refreshClassroomData(ref);
-      if (!rooms.isLoading && rooms.hasValue) _syncAndPreloadClassrooms(rooms.value!);
+      if (!rooms.isLoading && rooms.hasValue)
+        _syncAndPreloadClassrooms(rooms.value!);
       if (!identical(_boundHub, hub)) {
         bindHubHandlers(ref);
         _boundHub = hub;
@@ -94,11 +97,35 @@ class _QuizzieAppState extends ConsumerState<QuizzieApp> {
         colorSchemeSeed: Colors.indigo,
         useMaterial3: true,
         brightness: Brightness.light,
+        dropdownMenuTheme: const DropdownMenuThemeData(
+          menuStyle: MenuStyle(
+            shape: WidgetStatePropertyAll(GlassMenuBorder()),
+            elevation: WidgetStatePropertyAll(0),
+            side: WidgetStatePropertyAll(BorderSide.none),
+          ),
+        ),
+        popupMenuTheme: const PopupMenuThemeData(
+          shape: GlassMenuBorder(),
+          elevation: 0,
+          color: Colors.white,
+        ),
       ),
       darkTheme: ThemeData(
         colorSchemeSeed: Colors.indigo,
         useMaterial3: true,
         brightness: Brightness.dark,
+        dropdownMenuTheme: const DropdownMenuThemeData(
+          menuStyle: MenuStyle(
+            shape: WidgetStatePropertyAll(GlassMenuBorder(dark: true)),
+            elevation: WidgetStatePropertyAll(0),
+            side: WidgetStatePropertyAll(BorderSide.none),
+          ),
+        ),
+        popupMenuTheme: const PopupMenuThemeData(
+          shape: GlassMenuBorder(dark: true),
+          elevation: 0,
+          color: Colors.black,
+        ),
       ),
       themeMode: ThemeMode.system,
       routerConfig: router,
@@ -132,21 +159,26 @@ class _QuizzieAppState extends ConsumerState<QuizzieApp> {
   Future<void> _resumeActiveQuiz(int generation) async {
     try {
       final ongoing = await ref.read(quizControllerProvider).ongoing();
-      if (!mounted || generation != _sessionGeneration || ongoing == null) return;
+      if (!mounted || generation != _sessionGeneration || ongoing == null)
+        return;
       final context = rootNavigatorKey.currentContext;
       if (context == null || !context.mounted) return;
       final accepted = await AppDialog.show<bool>(
         context: context,
         title: 'Rejoin quiz?',
-        content: Text('${ongoing.quiz.title} is still running. Would you like to rejoin?'),
+        content: Text(
+          '${ongoing.quiz.title} is still running. Would you like to rejoin?',
+        ),
         confirmText: 'Rejoin quiz',
         onConfirm: () async => true,
       );
       if (accepted == true && mounted && generation == _sessionGeneration) {
-        ref.read(routerProvider).go(
-          '/classrooms/${ongoing.classroomId}/quizzes/${ongoing.quiz.id}/play',
-          extra: {'quiz': ongoing.quiz},
-        );
+        ref
+            .read(routerProvider)
+            .go(
+              '/classrooms/${ongoing.classroomId}/quizzes/${ongoing.quiz.id}/play',
+              extra: {'quiz': ongoing.quiz},
+            );
       }
     } catch (_) {
       // A later login can retry if the API is unavailable.
@@ -162,8 +194,10 @@ class _QuizzieAppState extends ConsumerState<QuizzieApp> {
 
     _hubSyncQueue = _hubSyncQueue
         .then((_) async {
-          if (!mounted || generation != _sessionGeneration ||
-              ref.read(authProvider).isLoading || ref.read(authProvider).value?.id != _sessionUserId) {
+          if (!mounted ||
+              generation != _sessionGeneration ||
+              ref.read(authProvider).isLoading ||
+              ref.read(authProvider).value?.id != _sessionUserId) {
             return;
           }
           final currentRooms = ref.read(classroomsProvider);
@@ -171,14 +205,17 @@ class _QuizzieAppState extends ConsumerState<QuizzieApp> {
             if (_lastRoomSignature == signature) _lastRoomSignature = null;
             return;
           }
-          final currentIds = currentRooms.value!.map((room) => room.id).toList()..sort();
+          final currentIds = currentRooms.value!.map((room) => room.id).toList()
+            ..sort();
           if (currentIds.join('|') != signature) {
             if (_lastRoomSignature == signature) _lastRoomSignature = null;
             return;
           }
           await syncClassroomHubs(rooms, ref);
-          if (!mounted || generation != _sessionGeneration ||
-              ref.read(authProvider).isLoading || ref.read(authProvider).value?.id != _sessionUserId) {
+          if (!mounted ||
+              generation != _sessionGeneration ||
+              ref.read(authProvider).isLoading ||
+              ref.read(authProvider).value?.id != _sessionUserId) {
             return;
           }
 
@@ -196,7 +233,8 @@ class _QuizzieAppState extends ConsumerState<QuizzieApp> {
           preloadClassroomData(newRooms, ref);
         })
         .catchError((Object _) {
-          if (generation == _sessionGeneration && _lastRoomSignature == signature) {
+          if (generation == _sessionGeneration &&
+              _lastRoomSignature == signature) {
             _lastRoomSignature = null;
           }
         });

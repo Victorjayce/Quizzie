@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app/app_colors.dart';
-import '../app/app_elevation.dart';
+import '../core/widgets/glass_border.dart';
+import '../core/widgets/floating_icon_button.dart';
+import '../core/widgets/quizzie_bg.dart';
+import '../core/widgets/glass_dropdown.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/app_notification.dart';
 import '../data/models/question.dart';
@@ -157,202 +160,25 @@ class _QuestionEditorViewState extends ConsumerState<QuestionEditorView> {
     final topics =
         ref.watch(questionBankProvider(widget.classroomId)).value?.topics ?? [];
 
-    return Column(
+    return Stack(
       children: [
-        // ---- Custom toolbar (replaces AppBar) ----
-        SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: Icon(Icons.close, color: AppColor.foreground(context)),
-                  onPressed: widget.onClose,
-                ),
-                Expanded(
-                  child: Text(
-                    widget.existingQuestion == null
-                        ? 'Create Question'
-                        : 'Edit Question',
-                    style: TextStyle(
-                      color: AppColor.foreground(context),
-                      fontWeight: FontWeight.w800,
-                      fontSize: 18,
-                    ),
-                  ),
-                ),
-                if (_isSaving)
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  )
-                else
-                  TextButton(
-                    onPressed: _save,
-                    child: const Text(
-                      'Save',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-
         // ---- Form body ----
-        Expanded(
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-              children: [
-                // Topic selector
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColor.background(context),
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: AppElevation.soft(context),
-                        ),
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _selectedTopicId,
-                          decoration: InputDecoration(
-                            labelText: 'Topic',
-                            filled: false,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
-                            ),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(
-                                color: AppColor.primary(context),
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                          items: topics
-                              .map(
-                                (t) => DropdownMenuItem(
-                                  value: t.id,
-                                  child: Text(t.name),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (v) =>
-                              setState(() => _selectedTopicId = v),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton.filledTonal(
-                      onPressed: _createTopic,
-                      icon: const Icon(Icons.add),
-                      tooltip: 'Create topic',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-
-                // Question text
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppColor.background(context),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: AppElevation.soft(context),
-                  ),
-                  child: TextFormField(
-                    controller: _textController,
-                    maxLines: 4,
-                    minLines: 3,
-                    decoration: InputDecoration(
-                      labelText: 'Question Text',
-                      alignLabelWithHint: true,
-                      filled: false,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 16,
-                      ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(
-                          color: AppColor.primary(context),
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Question text required'
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 32),
-
-                Text(
-                  'Options',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppColor.foreground(context),
-                  ),
-                ),
-                Text(
-                  'Tap the circle to mark the correct answer',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColor.textSecondary(context),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                for (var i = 0; i < 5; i++) ...[
+        Positioned.fill(
+          child: SafeArea(
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 72, 24, 32),
+                children: [
+                  // Topic selector
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 14),
-                        child: GestureDetector(
-                          onTap: () => setState(() => _correctIndex = i),
-                          child: Icon(
-                            i == _correctIndex
-                                ? Icons.check_circle
-                                : Icons.radio_button_unchecked,
-                            color: i == _correctIndex
-                                ? Colors.green
-                                : AppColor.primary(context),
-                            size: 28,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
                       Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: i == _correctIndex
-                                ? Colors.green.withValues(alpha: 0.15)
-                                : AppColor.background(context),
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: AppElevation.soft(context),
-                          ),
-                          child: TextFormField(
-                            controller: _optionControllers[i],
+                        child: AppField(
+                          child: GlassDropdown<String>(
+                            value: _selectedTopicId,
                             decoration: InputDecoration(
-                              labelText:
-                                  'Option ${String.fromCharCode(65 + i)}',
+                              labelText: 'Topic',
                               filled: false,
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16,
@@ -363,24 +189,239 @@ class _QuestionEditorViewState extends ConsumerState<QuestionEditorView> {
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: BorderSide(
-                                  color: i == _correctIndex
-                                      ? Colors.green
-                                      : AppColor.primary(context),
+                                  color: AppColor.primary(context),
                                   width: 2,
                                 ),
                               ),
                             ),
-                            validator: (v) => v == null || v.trim().isEmpty
-                                ? 'Required'
-                                : null,
+                            items: topics
+                                .map(
+                                  (t) => DropdownMenuItem(
+                                    value: t.id,
+                                    child: Text(t.name),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (v) =>
+                                setState(() => _selectedTopicId = v),
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      FloatingIconButton(
+                        onPressed: _createTopic,
+                        icon: Icons.add,
+                        tooltip: 'Create topic',
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 24),
+
+                  // Question text
+                  GlassBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColor.cardBackground(context),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: TextFormField(
+                        controller: _textController,
+                        maxLines: 4,
+                        minLines: 3,
+                        decoration: InputDecoration(
+                          labelText: 'Question Text',
+                          alignLabelWithHint: true,
+                          filled: false,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: AppColor.primary(context),
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? 'Question text required'
+                            : null,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
+                  Text(
+                    'Options',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColor.foreground(context),
+                    ),
+                  ),
+                  Text(
+                    'Tap the circle to mark the correct answer',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColor.textSecondary(context),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  for (var i = 0; i < 5; i++) ...[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 14),
+                          child: GestureDetector(
+                            onTap: () => setState(() => _correctIndex = i),
+                            child: Semantics(
+                              checked: i == _correctIndex,
+                              inMutuallyExclusiveGroup: true,
+                              label:
+                                  'Correct answer ${String.fromCharCode(65 + i)}',
+                              child: SizedBox.square(
+                                dimension: 32,
+                                child: QuizzieBg(
+                                  shape: BoxShape.circle,
+                                  doodle: false,
+                                  color: i == _correctIndex
+                                      ? Colors.green
+                                      : Colors.grey,
+                                  variation: QuizzieBgVariation.soft,
+                                  child: Icon(
+                                    i == _correctIndex
+                                        ? Icons.check_rounded
+                                        : Icons.circle_outlined,
+                                    size: 17,
+                                    color: i == _correctIndex
+                                        ? Colors.green
+                                        : AppColor.textSecondary(context),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: GlassBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: i == _correctIndex
+                                    ? Colors.green.withValues(alpha: 0.12)
+                                    : AppColor.cardBackground(context),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: TextFormField(
+                                controller: _optionControllers[i],
+                                decoration: InputDecoration(
+                                  labelText:
+                                      'Option ${String.fromCharCode(65 + i)}',
+                                  filled: false,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 14,
+                                  ),
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: BorderSide(
+                                      color: i == _correctIndex
+                                          ? Colors.green
+                                          : AppColor.primary(context),
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
+                                validator: (v) => v == null || v.trim().isEmpty
+                                    ? 'Required'
+                                    : null,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                 ],
-              ],
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
+              child: Row(
+                children: [
+                  FloatingIconButton(
+                    icon: Icons.close,
+                    tooltip: 'Close question editor',
+                    onPressed: widget.onClose,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: QuizzieBg(
+                      color: Colors.grey,
+                      variation: QuizzieBgVariation.soft,
+                      opacity: 0.65,
+                      doodle: false,
+                      borderRadius: BorderRadius.circular(16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      child: Text(
+                        widget.existingQuestion == null
+                            ? 'Create Question'
+                            : 'Modify Question',
+                        style: TextStyle(
+                          color: AppColor.foreground(context),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  if (_isSaving)
+                    const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  else
+                    QuizzieBg(
+                      color: AppColor.primary(context),
+                      doodle: false,
+                      borderRadius: BorderRadius.circular(16),
+                      child: IconButton(
+                        tooltip: 'Save question',
+                        onPressed: _save,
+                        icon: const Icon(
+                          Icons.save_outlined,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,3 +1,4 @@
+import 'package:quizzie/core/widgets/app_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -119,7 +120,7 @@ class _QuizIntegrityScreenState extends ConsumerState<QuizIntegrityScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton.icon(
+                        child: AppButton.outlined(
                           onPressed: () => context.pushReplacement(
                             '/classrooms/${widget.classroomId}/quizzes/${widget.quiz.id}/results',
                             extra: {
@@ -145,7 +146,7 @@ class _QuizIntegrityScreenState extends ConsumerState<QuizIntegrityScreen> {
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: FilledButton.icon(
+                        child: AppButton.filled(
                           onPressed: pending == 0 ? _publish : null,
                           icon: const Icon(Icons.publish_outlined, size: 18),
                           label: const Text('Publish'),

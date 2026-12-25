@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_colors.dart';
-import '../../app/app_elevation.dart';
+import 'glass_border.dart';
 
 class AppField extends StatelessWidget {
   const AppField({super.key, required this.child});
@@ -9,13 +9,15 @@ class AppField extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: AppColor.cardBackground(context),
-      borderRadius: BorderRadius.circular(12),
-      boxShadow: AppElevation.soft(context),
+  Widget build(BuildContext context) => GlassBorder(
+    borderRadius: BorderRadius.circular(12),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColor.cardBackground(context),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: child,
     ),
-    child: child,
   );
 
   static InputDecoration decoration(

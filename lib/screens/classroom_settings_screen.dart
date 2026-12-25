@@ -1,3 +1,6 @@
+import 'package:quizzie/core/widgets/app_button.dart';
+
+import '../core/widgets/floating_icon_button.dart';
 import '../core/widgets/app_field.dart';
 // lib/screens/classroom_settings_screen.dart
 
@@ -10,7 +13,7 @@ import 'package:path/path.dart' as p;
 
 import '../app/app_colors.dart';
 import '../core/widgets/glass_border.dart';
-import '../app/app_elevation.dart';
+import '../core/widgets/quizzie_bg.dart';
 import '../app/providers.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/app_notification.dart';
@@ -281,272 +284,232 @@ class _ClassroomSettingsScreenState
     if (classroom == null) {
       return Scaffold(
         backgroundColor: AppColor.background(context),
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          title: Text(
-            'Settings',
-            style: TextStyle(
-              color: AppColor.foreground(context),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        body: detailState.hasError && !detailState.isLoading
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.cloud_off_outlined,
-                        size: 44,
-                        color: AppColor.textSecondary(context),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Could not load classroom settings.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColor.foreground(context)),
-                      ),
-                      const SizedBox(height: 12),
-                      FilledButton.icon(
-                        onPressed: () async {
-                          try {
-                            await ref
-                                .read(
-                                  classroomDetailProvider(widget.classroomId)
-                                      .notifier,
-                                )
-                                .refresh();
-                          } catch (_) {}
-                        },
-                        icon: const Icon(Icons.refresh_rounded),
-                        label: const Text('Retry'),
-                      ),
-                    ],
+
+        body: _withBack(
+          context,
+          detailState.hasError && !detailState.isLoading
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.cloud_off_outlined,
+                          size: 44,
+                          color: AppColor.textSecondary(context),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Could not load classroom settings.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AppColor.foreground(context)),
+                        ),
+                        const SizedBox(height: 12),
+                        AppButton.filled(
+                          onPressed: () async {
+                            try {
+                              await ref
+                                  .read(
+                                    classroomDetailProvider(widget.classroomId)
+                                        .notifier,
+                                  )
+                                  .refresh();
+                            } catch (_) {}
+                          },
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: const Text('Retry'),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              )
-            : const Center(child: CircularProgressIndicator()),
+                )
+              : const Center(child: CircularProgressIndicator()),
+        ),
       );
     }
 
     return Scaffold(
       backgroundColor: AppColor.background(context),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: AppColor.primary(context),
-          ),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          'Settings',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            color: AppColor.primary(context),
-          ),
-        ),
-      ),
-      body: AnimatedOpacity(
-        opacity: _isVisible ? 1.0 : 0.0,
-        duration: const Duration(milliseconds: 150),
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: SlideTransition(
-            position: _slideAnimation,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
-              children: [
-                // --- Profile Info Box (Transparent) ---
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Row(
-                    children: [
-                      Stack(
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              if (classroom.imageUrl != null) {
-                                ImageViewer.show(
-                                  context,
-                                  classroom.imageUrl!,
-                                  'classroom_image_${classroom.id}',
-                                );
-                              } else {
-                                AppNotification.show(
-                                  context,
-                                  message: 'No image to view. Tap the camera to add one.',
-                                  type: AppNotificationType.info,
-                                );
-                              }
-                            },
-                            child: GlassBorder(
-                              borderRadius: BorderRadius.circular(40),
-                              child: Hero(
-                                tag: 'classroom_image_${classroom.id}',
-                                child: CircleAvatar(
-                                  radius: 38,
-                                  backgroundColor: AppColor.primaryLight(
+
+      body: _withBack(
+        context,
+        AnimatedOpacity(
+          opacity: _isVisible ? 1.0 : 0.0,
+          duration: const Duration(milliseconds: 150),
+          child: FadeTransition(
+            opacity: _fadeAnimation,
+            child: SlideTransition(
+              position: _slideAnimation,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 64, 20, 32),
+                children: [
+                  // --- Profile Info Box (Transparent) ---
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Row(
+                      children: [
+                        Stack(
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                if (classroom.imageUrl != null) {
+                                  ImageViewer.show(
                                     context,
+                                    classroom.imageUrl!,
+                                    'classroom_image_${classroom.id}',
+                                  );
+                                } else {
+                                  AppNotification.show(
+                                    context,
+                                    message: 'No image to view. Tap the camera to add one.',
+                                    type: AppNotificationType.info,
+                                  );
+                                }
+                              },
+                              child: GlassBorder(
+                                shape: BoxShape.circle,
+                                child: Hero(
+                                  tag: 'classroom_image_${classroom.id}',
+                                  child: CircleAvatar(
+                                    radius: 38,
+                                    backgroundColor: AppColor.primaryLight(
+                                      context,
+                                    ),
+                                    backgroundImage: classroom.imageUrl != null
+                                        ? NetworkImage(classroom.imageUrl!)
+                                        : null,
+                                    child: classroom.imageUrl == null
+                                        ? Icon(
+                                            Icons.school_outlined,
+                                            size: 32,
+                                            color: AppColor.primary(context),
+                                          )
+                                        : null,
                                   ),
-                                  backgroundImage: classroom.imageUrl != null
-                                      ? NetworkImage(classroom.imageUrl!)
-                                      : null,
-                                  child: classroom.imageUrl == null
-                                      ? Icon(
-                                          Icons.school_outlined,
-                                          size: 32,
-                                          color: AppColor.primary(context),
-                                        )
-                                      : null,
                                 ),
                               ),
                             ),
-                          ),
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: AppColor.primary(context),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColor.background(context),
-                                  width: 2,
-                                ),
-                              ),
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
                               child: _isUploadingImage
-                                  ? const SizedBox(
-                                      width: 14,
-                                      height: 14,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
+                                  ? const SizedBox.square(
+                                      dimension: 36,
+                                      child: Padding(
+                                        padding: EdgeInsets.all(8),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
                                       ),
                                     )
-                                  : GestureDetector(
-                                      onTap: _isUploadingImage
+                                  : FloatingIconButton(
+                                      icon: Icons.camera_alt,
+                                      tooltip: 'Change classroom picture',
+                                      size: 36,
+                                      onPressed: _isUploadingImage
                                           ? null
                                           : () => _handleImageUpload(classroom),
-                                      child: const Icon(
-                                        Icons.camera_alt,
-                                        size: 14,
-                                        color: Colors.white,
-                                      ),
                                     ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(width: 20),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    classroom.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColor.foreground(context),
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Edit classroom name',
-                                  visualDensity: VisualDensity.compact,
-                                  icon: Icon(
-                                    Icons.edit_outlined,
-                                    size: 18,
-                                    color: AppColor.textSecondary(context),
-                                  ),
-                                  onPressed: () => _handleNameChange(classroom),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.vpn_key_outlined,
-                                  size: 14,
-                                  color: AppColor.textSecondary(context),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Class Code: ${classroom.joinCode ?? 'N/A'}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: AppColor.textSecondary(context),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 20),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      classroom.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColor.foreground(context),
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Edit classroom name',
+                                    visualDensity: VisualDensity.compact,
+                                    icon: Icon(
+                                      Icons.edit_outlined,
+                                      size: 18,
+                                      color: AppColor.textSecondary(context),
+                                    ),
+                                    onPressed: () =>
+                                        _handleNameChange(classroom),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.vpn_key_outlined,
+                                    size: 14,
+                                    color: AppColor.textSecondary(context),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    'Class Code: ${classroom.joinCode ?? 'N/A'}',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColor.textSecondary(context),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 32),
+                  const SizedBox(height: 32),
 
-                // --- Academics Section (Individual Containers) ---
-                Text(
-                  'Academics',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColor.foreground(context),
+                  // --- Academics Section (Individual Containers) ---
+                  Text(
+                    'Academics',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColor.foreground(context),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                _SettingsRow(
-                  icon: Icons.list_alt_outlined,
-                  title: 'Question Bank',
-                  subtitle: 'Manage your curriculum questions',
-                  onTap: () =>
-                      context.push('/classrooms/${classroom.id}/questions'),
-                ),
-                const SizedBox(height: 12),
-                _SettingsRow(
-                  icon: Icons.analytics_outlined,
-                  title: 'Class Analytics',
-                  subtitle: 'View student performance data',
-                  onTap: () =>
-                      context.push('/classrooms/${classroom.id}/analytics'),
-                ),
+                  const SizedBox(height: 12),
+                  _SettingsRow(
+                    icon: Icons.list_alt_outlined,
+                    title: 'Question Bank',
+                    subtitle: 'Manage your curriculum questions',
+                    onTap: () =>
+                        context.push('/classrooms/${classroom.id}/questions'),
+                  ),
+                  const SizedBox(height: 12),
+                  _SettingsRow(
+                    icon: Icons.analytics_outlined,
+                    title: 'Class Analytics',
+                    subtitle: 'View student performance data',
+                    onTap: () =>
+                        context.push('/classrooms/${classroom.id}/analytics'),
+                  ),
 
-                // --- Delete Button (Only for Owner) ---
-                if (isOwner) ...[
-                  const SizedBox(height: 48),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColor.background(context),
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: AppElevation.medium(context),
-                      ),
-                      child: OutlinedButton.icon(
+                  // --- Delete Button (Only for Owner) ---
+                  if (isOwner) ...[
+                    const SizedBox(height: 48),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: AppButton.outlined(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFFE53935),
                           side: BorderSide.none,
-                          backgroundColor: Colors.transparent,
+                          backgroundColor: AppColor.background(context),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 24,
                             vertical: 14,
@@ -569,9 +532,9 @@ class _ClassroomSettingsScreenState
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -595,13 +558,10 @@ class _SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColor.background(context), // Transparent background
-        borderRadius: BorderRadius.circular(24), // Very round edges
-        border: Border.all(color: Colors.transparent),
-        boxShadow: AppElevation.soft(context),
-      ),
+    return QuizzieBg(
+      variant: true,
+      variation: QuizzieBgVariation.subtle,
+      borderRadius: BorderRadius.circular(24),
       child: ListTile(
         onTap: onTap,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -695,3 +655,20 @@ class _ClassroomNameFieldState extends State<_ClassroomNameField> {
     );
   }
 }
+
+Widget _withBack(BuildContext context, Widget child) => SafeArea(
+  child: Stack(
+    children: [
+      Positioned.fill(child: child),
+      Positioned(
+        top: 8,
+        left: 20,
+        child: FloatingIconButton(
+          icon: Icons.arrow_back_rounded,
+          tooltip: 'Back',
+          onPressed: () => context.pop(),
+        ),
+      ),
+    ],
+  ),
+);

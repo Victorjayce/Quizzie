@@ -17,12 +17,7 @@ class QuizzieAvatar extends StatelessWidget {
   final double radius;
 
   @override
-  Widget build(BuildContext context) => GlassBorder(
-    borderRadius: BorderRadius.circular(radius),
-    child: _avatar(context),
-  );
-
-  Widget _avatar(BuildContext context) {
+  Widget build(BuildContext context) {
     final initials = name
         .trim()
         .split(RegExp(r'\s+'))
@@ -31,15 +26,20 @@ class QuizzieAvatar extends StatelessWidget {
         .map((part) => part.characters.first.toUpperCase())
         .join();
     if (imageUrl != null && imageUrl!.isNotEmpty) {
-      return CircleAvatar(
-        radius: radius,
-        backgroundImage: NetworkImage(imageUrl!),
+      return GlassBorder(
+        shape: BoxShape.circle,
+        child: CircleAvatar(
+          radius: radius,
+          backgroundImage: NetworkImage(imageUrl!),
+        ),
       );
     }
     return SizedBox.square(
       dimension: radius * 2,
       child: QuizzieBg(
         variation: QuizzieBgVariation.soft,
+        shape: BoxShape.circle,
+        doodle: false,
         borderRadius: BorderRadius.circular(radius),
         child: Center(
           child: Text(

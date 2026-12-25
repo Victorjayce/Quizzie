@@ -1,3 +1,6 @@
+import 'package:quizzie/core/widgets/app_button.dart';
+
+import '../core/widgets/floating_icon_button.dart';
 import '../core/widgets/quizzie_avatar.dart';
 
 import 'dart:async';
@@ -11,11 +14,13 @@ import 'package:quizzie/core/widgets/attachment_row.dart';
 import 'package:quizzie/core/widgets/detail_skeleton.dart';
 
 import '../app/app_colors.dart';
-import '../app/app_elevation.dart';
 import '../app/providers.dart';
 import '../core/widgets/announcement_card.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/app_notification.dart';
+import '../core/widgets/glass_border.dart';
+import '../core/widgets/quizzie_bg.dart';
+import '../core/widgets/glass_button.dart';
 import '../core/widgets/create_announcement_sheet.dart';
 import '../core/widgets/quiz_list_tab.dart';
 import '../features/auth/auth_notifier.dart';
@@ -322,35 +327,25 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                           surfaceTintColor: Colors.transparent,
                           leading: Padding(
                             padding: const EdgeInsets.all(8.0),
-                            child: CircleAvatar(
-                              backgroundColor: innerBoxIsScrolled
-                                  ? Colors.transparent
-                                  : Colors.black.withValues(alpha: 0.4),
-                              child: IconButton(
-                                icon: const Icon(
-                                  Icons.arrow_back,
-                                  color: Colors.white,
-                                ),
-                                onPressed: () => context.pop(),
-                              ),
+                            child: FloatingIconButton(
+                              icon: Icons.arrow_back_rounded,
+                              tooltip: 'Back',
+                              color: const Color(0xFF333333),
+                              iconColor: Colors.white,
+                              onPressed: () => context.pop(),
                             ),
                           ),
                           actions: [
                             if (canShowSettings)
                               Padding(
                                 padding: const EdgeInsets.all(8.0),
-                                child: CircleAvatar(
-                                  backgroundColor: innerBoxIsScrolled
-                                      ? Colors.transparent
-                                      : Colors.black.withValues(alpha: 0.4),
-                                  child: IconButton(
-                                    icon: const Icon(
-                                      Icons.settings_outlined,
-                                      color: Colors.white,
-                                    ),
-                                    onPressed: () => context.push(
-                                      '/classrooms/${classroom!.id}/settings',
-                                    ),
+                                child: FloatingIconButton(
+                                  icon: Icons.settings_outlined,
+                                  tooltip: 'Classroom settings',
+                                  color: const Color(0xFF333333),
+                                  iconColor: Colors.white,
+                                  onPressed: () => context.push(
+                                    '/classrooms/${classroom!.id}/settings',
                                   ),
                                 ),
                               ),
@@ -396,17 +391,14 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Container(
+                                      QuizzieBg(
+                                        color: AppColor.primary(context),
+                                        variant: true,
                                         padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 4,
+                                          horizontal: 12,
+                                          vertical: 6,
                                         ),
-                                        decoration: BoxDecoration(
-                                          color: AppColor.primary(context),
-                                          borderRadius: BorderRadius.circular(
-                                            6,
-                                          ),
-                                        ),
+                                        borderRadius: BorderRadius.circular(12),
                                         child: Text(
                                           classroom.joinCode ?? 'No Code',
                                           style: const TextStyle(
@@ -545,7 +537,7 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
               child: AnimatedOpacity(
                 opacity: _showBackToTop ? 1 : 0,
                 duration: const Duration(milliseconds: 250),
-                child: _SmallFloatingActionButton(
+                child: GlassFab(
                   onPressed: _scrollToTop,
                   backgroundColor: AppColor.cardBackground(context),
                   foregroundColor: AppColor.primary(context),
@@ -574,47 +566,49 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                     padding: const EdgeInsets.only(left: 24, bottom: 24),
                     child: Align(
                       alignment: Alignment.bottomLeft,
-                      child: Container(
-                        height: 64,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                          color: AppColor.cardBackground(context),
-                          borderRadius: BorderRadius.circular(32),
-                          boxShadow: AppElevation.medium(context),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _ClassroomNavItem(
-                              icon: Icons.forum_outlined,
-                              activeIcon: Icons.forum_rounded,
-                              label: 'Posts',
-                              isActive: activeTab == 0,
-                              onTap: () => _tabController.animateTo(0),
-                            ),
-                            _ClassroomNavItem(
-                              icon: Icons.quiz_outlined,
-                              activeIcon: Icons.quiz_rounded,
-                              label: 'Quizzes',
-                              isActive: activeTab == 1,
-                              onTap: () => _tabController.animateTo(1),
-                            ),
-                            _ClassroomNavItem(
-                              icon: Icons.folder_open_outlined,
-                              activeIcon: Icons.folder_open_rounded,
-                              label: 'Docs',
-                              isActive: activeTab == 2,
-                              onTap: () => _tabController.animateTo(2),
-                            ),
-                            _ClassroomNavItem(
-                              icon: Icons.people_outline,
-                              activeIcon: Icons.people_rounded,
-                              label: 'Members',
-                              isActive: activeTab == 3,
-                              hasBadge: showJoinRequestsBadge,
-                              onTap: () => _tabController.animateTo(3),
-                            ),
-                          ],
+                      child: GlassBorder(
+                        borderRadius: BorderRadius.circular(32),
+                        child: Container(
+                          height: 64,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: AppColor.cardBackground(context),
+                            borderRadius: BorderRadius.circular(32),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _ClassroomNavItem(
+                                icon: Icons.forum_outlined,
+                                activeIcon: Icons.forum_rounded,
+                                label: 'Posts',
+                                isActive: activeTab == 0,
+                                onTap: () => _tabController.animateTo(0),
+                              ),
+                              _ClassroomNavItem(
+                                icon: Icons.quiz_outlined,
+                                activeIcon: Icons.quiz_rounded,
+                                label: 'Quizzes',
+                                isActive: activeTab == 1,
+                                onTap: () => _tabController.animateTo(1),
+                              ),
+                              _ClassroomNavItem(
+                                icon: Icons.folder_open_outlined,
+                                activeIcon: Icons.folder_open_rounded,
+                                label: 'Docs',
+                                isActive: activeTab == 2,
+                                onTap: () => _tabController.animateTo(2),
+                              ),
+                              _ClassroomNavItem(
+                                icon: Icons.people_outline,
+                                activeIcon: Icons.people_rounded,
+                                label: 'Members',
+                                isActive: activeTab == 3,
+                                hasBadge: showJoinRequestsBadge,
+                                onTap: () => _tabController.animateTo(3),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -796,7 +790,7 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
               child: AnimatedOpacity(
                 opacity: _isBottomNavVisible ? 1 : 0,
                 duration: const Duration(milliseconds: 250),
-                child: _SmallFloatingActionButton(
+                child: GlassFab(
                   onPressed: () => _showCreateAnnouncementSheet(context, ref),
                   backgroundColor: AppColor.primary(context),
                   foregroundColor: Colors.white,
@@ -851,7 +845,7 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
           Positioned(
             top: 12,
             right: 24,
-            child: FilledButton(
+            child: AppButton.filled(
               onPressed: _isMarkingAllRead
                   ? null
                   : () async {
@@ -941,40 +935,42 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
           return ListView(
             padding: const EdgeInsets.all(12),
             children: [
-              Container(
-                padding: const EdgeInsets.all(32),
-                decoration: BoxDecoration(
-                  color: AppColor.background(context),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.transparent, width: 1.0),
-                  boxShadow: AppElevation.soft(context),
-                ),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.folder_open_outlined,
-                      size: 48,
-                      color: AppColor.primary(context),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'No Practice Attachments',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppColor.foreground(context),
+              GlassBorder(
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.all(32),
+                  decoration: BoxDecoration(
+                    color: AppColor.background(context),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.transparent, width: 1.0),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.folder_open_outlined,
+                        size: 48,
+                        color: AppColor.primary(context),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Images and study materials shared in announcements will be available here.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppColor.textSecondary(context),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No Practice Attachments',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: AppColor.foreground(context),
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      Text(
+                        'Images and study materials shared in announcements will be available here.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColor.textSecondary(context),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -1084,48 +1080,50 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
       padding: const EdgeInsets.all(12),
       children: [
         const SizedBox(height: 40),
-        Container(
-          padding: const EdgeInsets.all(32),
-          decoration: BoxDecoration(
-            color: AppColor.cardBackground(context),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.transparent),
-            boxShadow: AppElevation.soft(context),
-          ),
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColor.primaryLight(context),
-                  shape: BoxShape.circle,
+        GlassBorder(
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.all(32),
+            decoration: BoxDecoration(
+              color: AppColor.cardBackground(context),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.transparent),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColor.primaryLight(context),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.forum_outlined,
+                    size: 40,
+                    color: AppColor.primary(context),
+                  ),
                 ),
-                child: Icon(
-                  Icons.forum_outlined,
-                  size: 40,
-                  color: AppColor.primary(context),
+                const SizedBox(height: 24),
+                Text(
+                  'No Announcements Yet',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColor.foreground(context),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'No Announcements Yet',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColor.foreground(context),
+                const SizedBox(height: 12),
+                Text(
+                  'Your tutor has not posted any updates yet. Check back soon!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColor.textSecondary(context),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Your tutor has not posted any updates yet. Check back soon!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColor.textSecondary(context),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
@@ -1171,126 +1169,141 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
               ),
             )
           else if (pendingRequests.isNotEmpty) ...[
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColor.primaryLight(context),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColor.primary(context).withValues(alpha: 0.2),
+            GlassBorder(
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColor.primaryLight(context),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppColor.primary(context).withValues(alpha: 0.2),
+                  ),
                 ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.person_add_alt_1,
-                        color: AppColor.primary(context),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Pending Join Requests (${pendingRequests.length})',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.person_add_alt_1,
                           color: AppColor.primary(context),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  ...pendingRequests.map((req) {
-                    final isMonitorAndTutor =
-                        myRole.toLowerCase() == 'monitor' &&
-                        req.globalRole?.toLowerCase() == 'tutor';
-
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColor.background(context),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.transparent,
-                          width: 1.0,
-                        ),
-                        boxShadow: AppElevation.soft(context),
-                      ),
-                      child: Row(
-                        children: [
-                          QuizzieAvatar(
-                            name: req.userName,
-                            imageUrl: req.pfpUrl,
-                            radius: 16,
+                        const SizedBox(width: 8),
+                        Text(
+                          'Pending Join Requests (${pendingRequests.length})',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppColor.primary(context),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    ...pendingRequests.map((req) {
+                      final isMonitorAndTutor =
+                          myRole.toLowerCase() == 'monitor' &&
+                          req.globalRole?.toLowerCase() == 'tutor';
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: GlassBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppColor.background(context),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.transparent,
+                                width: 1.0,
+                              ),
+                            ),
+                            child: Row(
                               children: [
-                                Text(
-                                  req.userName,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColor.foreground(context),
+                                QuizzieAvatar(
+                                  name: req.userName,
+                                  imageUrl: req.pfpUrl,
+                                  radius: 16,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        req.userName,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColor.foreground(context),
+                                        ),
+                                      ),
+                                      Text(
+                                        _formatRole(
+                                          req.globalRole ?? 'Student',
+                                        ),
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: AppColor.textSecondary(
+                                            context,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                Text(
-                                  _formatRole(req.globalRole ?? 'Student'),
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: AppColor.textSecondary(context),
+                                if (isMonitorAndTutor)
+                                  Text(
+                                    'Tutor req.',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .error,
+                                    ),
+                                  )
+                                else ...[
+                                  AppButton.text(
+                                    onPressed: () => ref
+                                        .read(
+                                          joinRequestsProvider(
+                                            widget.classroomId,
+                                          ).notifier,
+                                        )
+                                        .reject(req.id),
+                                    child: Text(
+                                      'Decline',
+                                      style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .error,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  GlassButton(
+                                    onPressed: () => ref
+                                        .read(
+                                          joinRequestsProvider(
+                                            widget.classroomId,
+                                          ).notifier,
+                                        )
+                                        .approve(req.id),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    child: const Text('Approve'),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
-                          if (isMonitorAndTutor)
-                            Text(
-                              'Tutor req.',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                            )
-                          else ...[
-                            TextButton(
-                              onPressed: () => ref
-                                  .read(
-                                    joinRequestsProvider(widget.classroomId)
-                                        .notifier,
-                                  )
-                                  .reject(req.id),
-                              child: Text(
-                                'Decline',
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                              ),
-                            ),
-                            ElevatedButton(
-                              onPressed: () => ref
-                                  .read(
-                                    joinRequestsProvider(widget.classroomId)
-                                        .notifier,
-                                  )
-                                  .approve(req.id),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColor.primary(context),
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                              ),
-                              child: const Text('Approve'),
-                            ),
-                          ],
-                        ],
-                      ),
-                    );
-                  }),
-                ],
+                        ),
+                      );
+                    }),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 24),
@@ -1307,120 +1320,122 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
             isGlobalTutor,
           );
 
-          return Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColor.background(context),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.transparent, width: 1.0),
-              boxShadow: AppElevation.soft(context),
-            ),
-            child: Row(
-              children: [
-                QuizzieAvatar(
-                  name: member.userName,
-                  imageUrl: member.pfpUrl,
-                  radius: 20,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            member.userName,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: AppColor.foreground(context),
+          return GlassBorder(
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColor.background(context),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.transparent, width: 1.0),
+              ),
+              child: Row(
+                children: [
+                  QuizzieAvatar(
+                    name: member.userName,
+                    imageUrl: member.pfpUrl,
+                    radius: 20,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              member.userName,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: AppColor.foreground(context),
+                              ),
                             ),
-                          ),
-                          if (isSelf) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColor.border(context),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                'You',
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColor.textSecondary(context),
+                            if (isSelf) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColor.border(context),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  'You',
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColor.textSecondary(context),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _formatRole(member.role),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColor.textSecondary(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (actions.isNotEmpty)
-                  PopupMenuButton<String>(
-                    icon: Icon(
-                      Icons.more_vert,
-                      color: AppColor.textSecondary(context),
-                    ),
-                    onSelected: (action) =>
-                        _confirmAction(context, member, action),
-                    itemBuilder: (context) {
-                      return actions.map((action) {
-                        String title =
-                            action[0].toUpperCase() + action.substring(1);
-                        IconData icon = Icons.circle;
-                        Color color = AppColor.foreground(context);
-
-                        if (action == 'promote') {
-                          title = 'Promote to Monitor';
-                          icon = Icons.arrow_upward_rounded;
-                          color = Colors.green;
-                        }
-                        if (action == 'demote') {
-                          title = 'Demote to Student';
-                          icon = Icons.arrow_downward_rounded;
-                          color = Colors.orange;
-                        }
-                        if (action == 'kick') {
-                          title = 'Kick from Classroom';
-                          icon = Icons.warning_amber_rounded;
-                          color = Colors.orange;
-                        }
-                        if (action == 'ban') {
-                          title = 'Ban Member';
-                          icon = Icons.block;
-                          color = Colors.red;
-                        }
-
-                        return PopupMenuItem(
-                          value: action,
-                          child: Row(
-                            children: [
-                              Icon(icon, size: 18, color: color),
-                              const SizedBox(width: 12),
-                              Text(title, style: TextStyle(color: color)),
                             ],
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _formatRole(member.role),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColor.textSecondary(context),
                           ),
-                        );
-                      }).toList();
-                    },
+                        ),
+                      ],
+                    ),
                   ),
-              ],
+                  if (actions.isNotEmpty)
+                    PopupMenuButton<String>(
+                      icon: Icon(
+                        Icons.more_vert,
+                        color: AppColor.textSecondary(context),
+                      ),
+                      onSelected: (action) =>
+                          _confirmAction(context, member, action),
+                      itemBuilder: (context) {
+                        return actions.map((action) {
+                          String title =
+                              action[0].toUpperCase() + action.substring(1);
+                          IconData icon = Icons.circle;
+                          Color color = AppColor.foreground(context);
+
+                          if (action == 'promote') {
+                            title = 'Promote to Monitor';
+                            icon = Icons.arrow_upward_rounded;
+                            color = Colors.green;
+                          }
+                          if (action == 'demote') {
+                            title = 'Demote to Student';
+                            icon = Icons.arrow_downward_rounded;
+                            color = Colors.orange;
+                          }
+                          if (action == 'kick') {
+                            title = 'Kick from Classroom';
+                            icon = Icons.warning_amber_rounded;
+                            color = Colors.orange;
+                          }
+                          if (action == 'ban') {
+                            title = 'Ban Member';
+                            icon = Icons.block;
+                            color = Colors.red;
+                          }
+
+                          return PopupMenuItem(
+                            value: action,
+                            child: Row(
+                              children: [
+                                Icon(icon, size: 18, color: color),
+                                const SizedBox(width: 12),
+                                Text(title, style: TextStyle(color: color)),
+                              ],
+                            ),
+                          );
+                        }).toList();
+                      },
+                    ),
+                ],
+              ),
             ),
           );
         }),
@@ -1700,128 +1715,105 @@ class _AnnouncementVisibilityTrackerState
   Widget build(BuildContext context) => widget.child;
 }
 
-class _SmallFloatingActionButton extends StatelessWidget {
-  final VoidCallback onPressed;
-  final Color backgroundColor;
-  final Color foregroundColor;
-  final String tooltip;
-  final IconData icon;
-
-  const _SmallFloatingActionButton({
-    required this.onPressed,
-    required this.backgroundColor,
-    required this.foregroundColor,
-    required this.tooltip,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
-          customBorder: const CircleBorder(),
-          child: SizedBox.square(
-            dimension: 64,
-            child: Center(
-              child: Material(
-                color: backgroundColor,
-                elevation: 6,
-                shape: const CircleBorder(),
-                child: SizedBox.square(
-                  dimension: 40,
-                  child: Icon(icon, color: foregroundColor, size: 24),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 // --- Custom Bottom Nav Item (Hugs content) ---
 class _ClassroomNavItem extends StatelessWidget {
-  final IconData icon;
-  final IconData activeIcon;
-  final String label;
-  final bool isActive;
-  final bool hasBadge;
-  final VoidCallback onTap;
-
   const _ClassroomNavItem({
     required this.icon,
     required this.activeIcon,
     required this.label,
     required this.isActive,
-    this.hasBadge = false,
     required this.onTap,
+    this.hasBadge = false,
   });
+
+  final IconData icon, activeIcon;
+  final String label;
+  final bool isActive, hasBadge;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOutCubic,
-        padding: EdgeInsets.symmetric(
-          horizontal: isActive ? 16 : 12,
-          vertical: 10,
-        ),
-        decoration: BoxDecoration(
-          color: isActive ? AppColor.primaryLight(context) : Colors.transparent,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Icon(
-                  isActive ? activeIcon : icon,
-                  color: isActive
-                      ? AppColor.primary(context)
-                      : AppColor.textSecondary(context),
-                  size: 22,
-                ),
-                if (hasBadge)
-                  Positioned(
-                    right: -4,
-                    top: -4,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
+    final item = AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+      padding: EdgeInsets.symmetric(
+        horizontal: isActive ? 16 : 12,
+        vertical: 10,
+      ),
+      decoration: BoxDecoration(
+        color: isActive ? AppColor.primaryLight(context) : Colors.transparent,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(
+                isActive ? activeIcon : icon,
+                color: isActive
+                    ? AppColor.primary(context)
+                    : AppColor.textSecondary(context),
+                size: 22,
+              ),
+              if (hasBadge)
+                const Positioned(
+                  right: -4,
+                  top: -4,
+                  child: SizedBox.square(
+                    dimension: 8,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
                         color: Colors.red,
                         shape: BoxShape.circle,
                       ),
                     ),
                   ),
-              ],
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOutCubic,
-              child: isActive
-                  ? Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppColor.primary(context),
-                        ),
+                ),
+            ],
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOutCubic,
+            child: isActive
+                ? Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColor.primary(context),
                       ),
-                    )
-                  : const SizedBox.shrink(),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+    return Semantics(
+      button: true,
+      selected: isActive,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Stack(
+          children: [
+            item,
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedOpacity(
+                  opacity: isActive ? 1 : 0,
+                  duration: const Duration(milliseconds: 250),
+                  child: GlassBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
             ),
           ],
         ),

@@ -1,3 +1,5 @@
+import 'glass_border.dart';
+
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -307,97 +309,99 @@ class _AttachmentRowState extends ConsumerState<AttachmentRowWidget> {
 
     final localImage = pathToUse != null && File(pathToUse).existsSync();
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: AppColor.background(context),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.transparent),
-        boxShadow: AppElevation.soft(context),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: double.infinity,
-            height: 190,
-            child: GestureDetector(
-              onTap: _openImage,
-              child: localImage
-                  ? Hero(
-                      tag: _imageHeroTag,
-                      // FIXED: Always uses Image.file if downloaded
-                      child: Image.file(
-                        File(pathToUse),
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        errorBuilder: (_, _, _) => _imagePlaceholder(context),
-                      ),
-                    )
-                  : FutureBuilder<String?>(
-                      future: _imageUrlFuture,
-                      builder: (context, snapshot) {
-                        final imageUrl = snapshot.data;
-                        if (snapshot.connectionState ==
-                            ConnectionState.waiting) {
-                          return Center(
-                            child: CircularProgressIndicator(
-                              color: AppColor.primary(context),
+    return GlassBorder(
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(
+          color: AppColor.background(context),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.transparent),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: double.infinity,
+              height: 190,
+              child: GestureDetector(
+                onTap: _openImage,
+                child: localImage
+                    ? Hero(
+                        tag: _imageHeroTag,
+                        // FIXED: Always uses Image.file if downloaded
+                        child: Image.file(
+                          File(pathToUse),
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          errorBuilder: (_, _, _) => _imagePlaceholder(context),
+                        ),
+                      )
+                    : FutureBuilder<String?>(
+                        future: _imageUrlFuture,
+                        builder: (context, snapshot) {
+                          final imageUrl = snapshot.data;
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return Center(
+                              child: CircularProgressIndicator(
+                                color: AppColor.primary(context),
+                              ),
+                            );
+                          }
+                          if (imageUrl == null || imageUrl.isEmpty) {
+                            return _imagePlaceholder(context);
+                          }
+                          return Hero(
+                            tag: _imageHeroTag,
+                            child: Image.network(
+                              imageUrl,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              errorBuilder: (_, _, _) =>
+                                  _imagePlaceholder(context),
                             ),
                           );
-                        }
-                        if (imageUrl == null || imageUrl.isEmpty) {
-                          return _imagePlaceholder(context);
-                        }
-                        return Hero(
-                          tag: _imageHeroTag,
-                          child: Image.network(
-                            imageUrl,
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            errorBuilder: (_, _, _) =>
-                                _imagePlaceholder(context),
-                          ),
-                        );
-                      },
-                    ),
+                        },
+                      ),
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.image_outlined,
-                  size: 18,
-                  color: AppColor.primary(context),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    widget.attachment.fileName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColor.foreground(context),
-                    ),
-                  ),
-                ),
-                if (widget.showActions)
-                  _buildActionMenu(localImage)
-                else
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
                   Icon(
-                    Icons.open_in_full_rounded,
-                    size: 16,
-                    color: AppColor.textSecondary(context),
+                    Icons.image_outlined,
+                    size: 18,
+                    color: AppColor.primary(context),
                   ),
-              ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      widget.attachment.fileName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColor.foreground(context),
+                      ),
+                    ),
+                  ),
+                  if (widget.showActions)
+                    _buildActionMenu(localImage)
+                  else
+                    Icon(
+                      Icons.open_in_full_rounded,
+                      size: 16,
+                      color: AppColor.textSecondary(context),
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

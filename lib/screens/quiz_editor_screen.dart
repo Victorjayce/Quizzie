@@ -1,4 +1,7 @@
+import 'package:quizzie/core/widgets/app_button.dart';
+
 import '../core/widgets/quizzie_bg.dart';
+import '../core/widgets/glass_dropdown.dart';
 import '../app/app_elevation.dart';
 import '../core/widgets/app_field.dart';
 
@@ -371,8 +374,8 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
           ),
           const SizedBox(height: 16),
           AppField(
-            child: DropdownButtonFormField<int>(
-              initialValue: _seconds,
+            child: GlassDropdown<int>(
+              value: _seconds,
               decoration: AppField.decoration(
                 context,
                 labelText: "Time per question",
@@ -464,7 +467,7 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
           ),
           if (!_immediate) ...[
             const SizedBox(height: 8),
-            OutlinedButton.icon(
+            AppButton.outlined(
               onPressed: _pickDate,
               icon: const Icon(Icons.calendar_today_outlined, size: 18),
               label: Text(
@@ -485,7 +488,7 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
             ),
           ],
           const SizedBox(height: 28),
-          FilledButton(
+          AppButton.filled(
             onPressed: _saving ? null : _submit,
             child: _saving
                 ? const SizedBox(
@@ -690,8 +693,8 @@ class _UpdateDetailsPhaseState extends ConsumerState<_UpdateDetailsPhase> {
           ),
           const SizedBox(height: 16),
           AppField(
-            child: DropdownButtonFormField<int>(
-              initialValue: _presets.contains(_seconds) ? _seconds : 30,
+            child: GlassDropdown<int>(
+              value: _presets.contains(_seconds) ? _seconds : 30,
               decoration: AppField.decoration(
                 context,
                 labelText: "Time per question",
@@ -706,7 +709,7 @@ class _UpdateDetailsPhaseState extends ConsumerState<_UpdateDetailsPhase> {
             ),
           ),
           const SizedBox(height: 16),
-          OutlinedButton.icon(
+          AppButton.outlined(
             onPressed: _pickDate,
             icon: const Icon(Icons.calendar_today_outlined, size: 18),
             label: Text(
@@ -725,7 +728,7 @@ class _UpdateDetailsPhaseState extends ConsumerState<_UpdateDetailsPhase> {
             ),
           ),
           const SizedBox(height: 28),
-          FilledButton(
+          AppButton.filled(
             onPressed: _saving ? null : _save,
             child: _saving
                 ? const SizedBox(
@@ -913,7 +916,7 @@ class _QuestionsPhaseState extends ConsumerState<_QuestionsPhase> {
                 style: TextStyle(color: AppColor.textSecondary(context)),
               ),
               const SizedBox(height: 12),
-              TextButton.icon(
+              AppButton.text(
                 onPressed: _load,
                 icon: const Icon(Icons.refresh),
                 label: const Text('Retry'),
@@ -960,7 +963,7 @@ class _QuestionsPhaseState extends ConsumerState<_QuestionsPhase> {
             ),
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
+          AppButton.outlined(
             onPressed: () => setState(() => _candidates = const []),
             icon: const Icon(Icons.autorenew_rounded, size: 18),
             label: const Text('Change questions'),
@@ -1048,7 +1051,7 @@ class _QuestionsPhaseState extends ConsumerState<_QuestionsPhase> {
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton.icon(
+          AppButton.filled(
             onPressed: _drawing ? null : _draw,
             icon: _drawing
                 ? const SizedBox(
@@ -1106,7 +1109,7 @@ class _QuestionsPhaseState extends ConsumerState<_QuestionsPhase> {
                 ),
               ),
             const SizedBox(height: 16),
-            FilledButton.icon(
+            AppButton.filled(
               onPressed: _savingQuestions ? null : _saveQuestions,
               icon: _savingQuestions
                   ? const SizedBox(
@@ -1125,7 +1128,7 @@ class _QuestionsPhaseState extends ConsumerState<_QuestionsPhase> {
               ),
             ),
             const SizedBox(height: 8),
-            TextButton(
+            AppButton.text(
               onPressed: () => setState(() {
                 _candidates = null;
                 _selectedQuestionIds.clear();
@@ -1193,7 +1196,6 @@ class _QuestionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.cardBackground(context),
         borderRadius: BorderRadius.circular(14),
-        boxShadow: AppElevation.soft(context),
       ),
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
@@ -1202,6 +1204,7 @@ class _QuestionCard extends StatelessWidget {
             : null,
       ),
       child: QuizzieBg(
+        variant: true,
         padding: const EdgeInsets.all(14),
         variation: selected
             ? QuizzieBgVariation.soft

@@ -1,3 +1,4 @@
+import 'package:quizzie/core/widgets/app_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,7 +9,7 @@ import '../app/app_colors.dart';
 import '../app/app_elevation.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/quizzie_bg.dart';
-import '../core/widgets/glass_border.dart';
+import '../core/widgets/floating_icon_button.dart';
 import '../core/widgets/quizzie_logo.dart';
 import '../core/widgets/app_profile_avatar.dart';
 import '../core/widgets/app_reveal.dart';
@@ -337,7 +338,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               SizedBox(
                 width: double.infinity,
                 height: 52,
-                child: ElevatedButton.icon(
+                child: AppButton.filled(
                   onPressed: () => _findClassroom(context, ref),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColor.primary(context),
@@ -355,7 +356,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
               if (isTutor) ...[
                 const SizedBox(height: 12),
-                TextButton(
+                AppButton.text(
                   onPressed: () => _createClassroom(context, ref),
                   child: Text(
                     'Create a new classroom instead',
@@ -411,27 +412,25 @@ class _ActionPill extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: GlassBorder(
+      child: QuizzieBg(
+        variation: variation,
+        variant: true,
         borderRadius: BorderRadius.circular(20),
-        child: QuizzieBg(
-          variation: variation,
-          borderRadius: BorderRadius.circular(20),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 24, color: AppColor.foreground(context)),
-              const SizedBox(width: 10),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColor.foreground(context),
-                ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 24, color: AppColor.foreground(context)),
+            const SizedBox(width: 10),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppColor.foreground(context),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -511,20 +510,15 @@ class _ClassroomCard extends StatelessWidget {
                     Positioned(
                       top: 5,
                       right: 5,
-                      child: Container(
+                      child: QuizzieBg(
+                        color: Colors.grey,
+                        opacity: 0.7,
+                        variation: QuizzieBgVariation.soft,
+                        doodle: false,
+                        borderRadius: BorderRadius.circular(20),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 7,
                           vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1),
-                              blurRadius: 4,
-                            ),
-                          ],
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -576,24 +570,19 @@ class _ClassroomCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        GestureDetector(
-                          onTap: onActionTap,
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.4),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              isOwner
-                                  ? Icons.delete_outline_rounded
-                                  : Icons.logout_rounded,
-                              color: isOwner
-                                  ? const Color(0xFFFF5252)
-                                  : Colors.white,
-                              size: 20,
-                            ),
-                          ),
+                        FloatingIconButton(
+                          size: 36,
+                          color: const Color(0xFF333333),
+                          iconColor: isOwner
+                              ? const Color(0xFFFF5252)
+                              : Colors.white,
+                          icon: isOwner
+                              ? Icons.delete_outline_rounded
+                              : Icons.logout_rounded,
+                          tooltip: isOwner
+                              ? 'Close classroom'
+                              : 'Leave classroom',
+                          onPressed: onActionTap,
                         ),
                       ],
                     ),

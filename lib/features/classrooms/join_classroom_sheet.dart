@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/app_colors.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/widgets/glass_button.dart';
+import '../../core/widgets/quizzie_bg.dart';
 import '../../data/models/classroom.dart';
 import '../auth/auth_notifier.dart';
 import 'join_code_notifier.dart';
@@ -209,26 +211,23 @@ class _JoinClassroomSheetState extends ConsumerState<JoinClassroomSheet> {
                 children: List.generate(_joinCodeLength, (index) {
                   final text = _codeController.text;
                   final hasChar = index < text.length;
-                  return Container(
+                  return SizedBox(
                     width: 45,
                     height: 55,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColor.background(context),
+                    child: QuizzieBg(
+                      color: hasChar ? AppColor.primary(context) : Colors.grey,
+                      variation: QuizzieBgVariation.subtle,
+                      doodle: false,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: hasChar
-                            ? AppColor.primary(context)
-                            : AppColor.border(context),
-                        width: hasChar ? 2 : 1,
-                      ),
-                    ),
-                    child: Text(
-                      hasChar ? text[index].toUpperCase() : '',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                        color: AppColor.foreground(context),
+                      child: Center(
+                        child: Text(
+                          hasChar ? text[index].toUpperCase() : '',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            color: AppColor.foreground(context),
+                          ),
+                        ),
                       ),
                     ),
                   );
@@ -254,7 +253,9 @@ class _JoinClassroomSheetState extends ConsumerState<JoinClassroomSheet> {
               )
             else
               const SizedBox(),
-            TextButton.icon(
+            GlassButton(
+              variation: QuizzieBgVariation.subtle,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               onPressed: () async {
                 final data = await Clipboard.getData('text/plain');
                 if (data?.text != null) {
@@ -262,16 +263,20 @@ class _JoinClassroomSheetState extends ConsumerState<JoinClassroomSheet> {
                   _onCodeChanged(_codeController.text);
                 }
               },
-              icon: const Icon(Icons.content_paste, size: 16),
-              label: const Text('Paste from clipboard'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColor.primary(context),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.content_paste, size: 16),
+                  SizedBox(width: 6),
+                  Text('Paste from clipboard'),
+                ],
               ),
             ),
           ],
         ),
         const SizedBox(height: 24),
-        TextButton(
+        GlassButton(
+          variation: QuizzieBgVariation.subtle,
           onPressed: () => Navigator.pop(context),
           child: Text(
             'Cancel',
@@ -321,16 +326,8 @@ class _JoinClassroomSheetState extends ConsumerState<JoinClassroomSheet> {
         style: TextStyle(color: AppColor.textSecondary(context)),
       ),
       const SizedBox(height: 24),
-      ElevatedButton(
+      GlassButton(
         onPressed: _useAnotherCode,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColor.primary(context),
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
         child: const Text('Try another code'),
       ),
     ],
@@ -461,15 +458,8 @@ class _JoinClassroomSheetState extends ConsumerState<JoinClassroomSheet> {
       const SizedBox(height: 24),
       SizedBox(
         height: 52,
-        child: ElevatedButton(
+        child: GlassButton(
           onPressed: _isSubmitting ? null : () => _sendRequest(classroom),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColor.primary(context),
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
           child: _isSubmitting
               ? const SizedBox(
                   width: 20,
@@ -496,7 +486,8 @@ class _JoinClassroomSheetState extends ConsumerState<JoinClassroomSheet> {
         ),
       ),
       const SizedBox(height: 8),
-      TextButton(
+      GlassButton(
+        variation: QuizzieBgVariation.subtle,
         onPressed: _isSubmitting ? null : _useAnotherCode,
         child: Text(
           'Cancel',

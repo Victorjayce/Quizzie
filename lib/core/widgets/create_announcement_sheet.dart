@@ -1,3 +1,4 @@
+import 'package:quizzie/core/widgets/app_button.dart';
 // lib/screens/widgets/create_announcement_sheet.dart
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -240,27 +241,20 @@ class _CreateAnnouncementSheetState
             const SizedBox(height: 16),
             Row(
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppColor.background(context),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: AppElevation.soft(context),
-                  ),
-                  child: OutlinedButton.icon(
-                    onPressed: _isSubmitting ? null : _pickFiles,
-                    icon: const Icon(Icons.attach_file),
-                    label: const Text('Attach'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColor.primary(context),
-                      side: BorderSide.none,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                AppButton.outlined(
+                  onPressed: _isSubmitting ? null : _pickFiles,
+                  icon: const Icon(Icons.attach_file),
+                  label: const Text('Attach'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColor.primary(context),
+                    side: BorderSide.none,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                 ),
                 const Spacer(),
-                ElevatedButton(
+                AppButton.filled(
                   onPressed: _isSubmitting ? null : _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColor.primary(context),

@@ -1,3 +1,5 @@
+import 'package:quizzie/core/widgets/app_button.dart';
+
 import '../core/widgets/app_field.dart';
 
 import 'dart:async';
@@ -454,7 +456,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
           const SizedBox(height: 32),
           SizedBox(
             height: 56,
-            child: ElevatedButton(
+            child: AppButton.filled(
               onPressed: auth.isLoading ? null : _submitLogin,
               style: _buttonStyle(),
               child: _buildButtonContent(auth.isLoading, 'Sign in to Quizzie'),
@@ -562,7 +564,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
           const SizedBox(height: 32),
           SizedBox(
             height: 56,
-            child: ElevatedButton(
+            child: AppButton.filled(
               onPressed: auth.isLoading ? null : _submitSignup,
               style: _buttonStyle(),
               child: _buildButtonContent(
