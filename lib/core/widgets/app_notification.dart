@@ -1,7 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:quizzie/app/app_colors.dart';
+
+import '../../app/app_colors.dart';
+import 'glass_border.dart';
+import 'quizzie_bg.dart';
 
 enum AppNotificationType { success, error, info }
 
@@ -14,8 +19,12 @@ class AppNotification {
     AppNotificationType type = AppNotificationType.info,
     Duration duration = const Duration(seconds: 4),
   }) {
-    final overlay = Overlay.of(context, rootOverlay: true);
-    showOnOverlay(overlay, message: message, type: type, duration: duration);
+    showOnOverlay(
+      Overlay.of(context, rootOverlay: true),
+      message: message,
+      type: type,
+      duration: duration,
+    );
   }
 
   static void showOnOverlay(
@@ -25,11 +34,10 @@ class AppNotification {
     Duration duration = const Duration(seconds: 4),
   }) {
     _activeEntry?.remove();
-
     late final OverlayEntry entry;
     entry = OverlayEntry(
-      builder: (overlayContext) => Positioned(
-        top: MediaQuery.paddingOf(overlayContext).top + 12,
+      builder: (context) => Positioned(
+        top: MediaQuery.paddingOf(context).top + 12,
         left: 16,
         right: 16,
         child: Center(
@@ -42,15 +50,14 @@ class AppNotification {
               onDismiss: () {
                 if (identical(_activeEntry, entry)) {
                   _activeEntry = null;
+                  entry.remove();
                 }
-                entry.remove();
               },
             ),
           ),
         ),
       ),
     );
-
     _activeEntry = entry;
     overlay.insert(entry);
   }
@@ -77,46 +84,47 @@ class AppNotificationBanner extends StatefulWidget {
 class _AppNotificationBannerState extends State<AppNotificationBanner>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  Timer? _dismissTimer;
-  bool _isDismissing = false;
+  Timer? _timer;
+  bool _dismissing = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600), // Changed to 600ms
-      reverseDuration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 600),
     );
-    _controller.forward();
-    _dismissTimer = Timer(widget.duration, _dismiss);
+    _controller.forward().then((_) {
+      if (mounted && !_dismissing) {
+        _timer = Timer(Duration(seconds: 400), _dismiss);
+      }
+    });
   }
 
   @override
   void dispose() {
-    _dismissTimer?.cancel();
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   Future<void> _dismiss() async {
-    if (_isDismissing || !mounted) return;
-    _isDismissing = true;
-    _dismissTimer?.cancel();
+    if (_dismissing || !mounted) return;
+    _dismissing = true;
+    _timer?.cancel();
     await _controller.reverse();
     if (mounted) widget.onDismiss();
   }
 
   @override
   Widget build(BuildContext context) {
-    // Updated modern colors and icons
-    final (backgroundColor, icon) = switch (widget.type) {
+    final (color, icon) = switch (widget.type) {
       AppNotificationType.success => (
-        const Color(0xFF10B981), // Modern Emerald Green
+        const Color(0xFF10B981),
         Icons.check_circle_rounded,
       ),
       AppNotificationType.error => (
-        const Color(0xFFEF4444), // Modern Red
+        const Color(0xFFEF4444),
         Icons.error_rounded,
       ),
       AppNotificationType.info => (
@@ -124,89 +132,121 @@ class _AppNotificationBannerState extends State<AppNotificationBanner>
         Icons.info_rounded,
       ),
     };
-
-    // Pure vertical slide from completely above the screen
-    final slideAnimation =
-        Tween<Offset>(begin: const Offset(0, -1.0), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _controller,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          ),
-        );
-
-    // Fade from 0 to 1
-    final fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeOut,
-        reverseCurve: Curves.easeIn,
-      ),
+    const textStyle = TextStyle(
+      color: Colors.white,
+      fontWeight: FontWeight.w600,
+      fontSize: 14,
+      height: 1.4,
     );
-
-    return SlideTransition(
-      position: slideAnimation,
-      child: FadeTransition(
-        opacity: fadeAnimation,
-        child: Container(
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(16),
-            // Adds a subtle colored glow matching the notification type
-            boxShadow: [
-              BoxShadow(
-                color: backgroundColor.withValues(alpha: 0.35),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              // Icon inside a translucent circle
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: Colors.white, size: 22),
-              ),
-              const SizedBox(width: 14),
-              // Text
-              Expanded(
-                child: Text(
-                  widget.message,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                    height: 1.4,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final text = TextPainter(
+          text: TextSpan(text: widget.message, style: textStyle),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 5,
+          ellipsis: '…',
+        )..layout(maxWidth: math.max(1, width - 104));
+        final height = math.max(48.0, text.height + 16);
+        text.dispose();
+        return AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            final slide = const Interval(
+              0,
+              1 / 3,
+              curve: Curves.easeOutCubic,
+            ).transform(_controller.value);
+            final expand = const Interval(
+              1 / 3,
+              1,
+              curve: Curves.easeInOutCubic,
+            ).transform(_controller.value);
+            return Transform.translate(
+              offset: Offset(0, -(height + 48) * (1 - slide)),
+              child: SizedBox(
+                width: ui.lerpDouble(48, width, expand),
+                height: ui.lerpDouble(48, height, expand),
+                child: QuizzieBg(
+                  color: color,
+                  variant: true,
+                  borderRadius: BorderRadius.circular(24),
+                  child: OverflowBox(
+                    alignment: Alignment.topLeft,
+                    minWidth: width,
+                    maxWidth: width,
+                    minHeight: height,
+                    maxHeight: height,
+                    child: Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: GlassBorder(
+                              shape: BoxShape.circle,
+                              child: Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.18),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  icon,
+                                  color: Colors.white,
+                                  size: 22,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Opacity(
+                            opacity: expand,
+                            child: Text(
+                              widget.message,
+                              style: textStyle,
+                              maxLines: 5,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Opacity(
+                          opacity: expand,
+                          child: IgnorePointer(
+                            ignoring: expand < 0.8,
+                            child: GlassBorder(
+                              shape: BoxShape.circle,
+                              child: SizedBox.square(
+                                dimension: 36,
+                                child: IconButton(
+                                  tooltip: 'Dismiss notification',
+                                  padding: EdgeInsets.zero,
+                                  onPressed: _dismiss,
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              // Circular close button
-              GestureDetector(
-                onTap: _dismiss,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.close_rounded,
-                    color: Colors.white,
-                    size: 16,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+            );
+          },
+        );
+      },
     );
   }
 }

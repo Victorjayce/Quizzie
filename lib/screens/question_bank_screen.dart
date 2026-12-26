@@ -871,6 +871,11 @@ class _QuestionCard extends StatelessWidget {
                   value: isActive,
                   onChanged: onToggleStatus,
                   activeThumbColor: Colors.green,
+                  inactiveThumbColor: Colors.grey,
+                  inactiveTrackColor: Colors.grey.withValues(alpha: 0.35),
+                  trackOutlineColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
                 ),
               ),
             ],

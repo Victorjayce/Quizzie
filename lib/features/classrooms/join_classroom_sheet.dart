@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/app_colors.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/widgets/glass_button.dart';
+import '../../core/widgets/glass_border.dart';
 import '../../core/widgets/quizzie_bg.dart';
 import '../../data/models/classroom.dart';
 import '../auth/auth_notifier.dart';
@@ -115,39 +116,33 @@ class _JoinClassroomSheetState extends ConsumerState<JoinClassroomSheet> {
     return AnimatedPadding(
       duration: const Duration(milliseconds: 180),
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: AppColor.cardBackground(context),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColor.border(context),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
+      child: GlassBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: AppColor.cardBackground(context),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const GlassSheetHandle(),
+                  const SizedBox(height: 20),
+                  classroomState.when(
+                    loading: _buildLoading,
+                    error: (error, _) => _buildLookupError(error),
+                    data: (classroom) => classroom == null
+                        ? _buildCodeEntry()
+                        : _buildPreview(classroom, isTutor),
                   ),
-                ),
-                const SizedBox(height: 20),
-                classroomState.when(
-                  loading: _buildLoading,
-                  error: (error, _) => _buildLookupError(error),
-                  data: (classroom) => classroom == null
-                      ? _buildCodeEntry()
-                      : _buildPreview(classroom, isTutor),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

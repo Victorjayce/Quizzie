@@ -2,7 +2,8 @@ import 'package:quizzie/core/widgets/app_button.dart';
 
 import '../core/widgets/quizzie_bg.dart';
 import '../core/widgets/glass_dropdown.dart';
-import '../app/app_elevation.dart';
+import '../core/widgets/glass_border.dart';
+import '../core/widgets/floating_icon_button.dart';
 import '../core/widgets/app_field.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -23,10 +24,12 @@ class QuizEditorScreen extends ConsumerStatefulWidget {
     required this.classroomId,
     required this.role,
     this.existing,
+    this.startNow = false,
   });
   final String classroomId;
   final String role;
   final QuizModel? existing;
+  final bool startNow;
 
   @override
   ConsumerState<QuizEditorScreen> createState() => _QuizEditorScreenState();
@@ -61,27 +64,32 @@ class _QuizEditorScreenState extends ConsumerState<QuizEditorScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColor.background(context),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: AppColor.primary(context),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 64),
+              child: _isEdit ? _buildEditBody() : _buildCreateBody(),
+            ),
           ),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          _isEdit ? 'Edit quiz' : 'New quiz',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            color: AppColor.primary(context),
+          Positioned(
+            top: 0,
+            left: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: FloatingIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: 'Back',
+                  onPressed: () => context.pop(),
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
-      body: _isEdit ? _buildEditBody() : _buildCreateBody(),
     );
   }
 
@@ -89,10 +97,21 @@ class _QuizEditorScreenState extends ConsumerState<QuizEditorScreen>
     return _CreatePhase(
       classroomId: widget.classroomId,
       isMonitorOnly: _isMonitor && !_isStaff,
-      onCreated: (quiz) {
+      onCreated: (quiz, startNow) {
+        if (quiz.isMini) {
+          if (startNow) {
+            context.pushReplacement(
+              '/classrooms/${widget.classroomId}/quizzes/${quiz.id}/lobby',
+              extra: {'quiz': quiz, 'staff': true},
+            );
+          } else {
+            context.pop();
+          }
+          return;
+        }
         context.pushReplacement(
           '/classrooms/${widget.classroomId}/quizzes/${quiz.id}/edit',
-          extra: {'quiz': quiz, 'role': widget.role},
+          extra: {'quiz': quiz, 'role': widget.role, 'startNow': startNow},
         );
       },
     );
@@ -147,7 +166,11 @@ class _QuizEditorScreenState extends ConsumerState<QuizEditorScreen>
         // If metadata can't be edited, hide the Details tab and show only Questions.
         if (!canEditMeta)
           Expanded(
-            child: _QuestionsPhase(classroomId: widget.classroomId, quiz: quiz),
+            child: _QuestionsPhase(
+              classroomId: widget.classroomId,
+              quiz: quiz,
+              onSaved: _afterQuestionsSaved,
+            ),
           )
         else ...[
           TabBar(
@@ -169,12 +192,24 @@ class _QuizEditorScreenState extends ConsumerState<QuizEditorScreen>
                   quiz: quiz,
                   onSaved: () => setState(() {}),
                 ),
-                _QuestionsPhase(classroomId: widget.classroomId, quiz: quiz),
+                _QuestionsPhase(
+                  classroomId: widget.classroomId,
+                  quiz: quiz,
+                  onSaved: _afterQuestionsSaved,
+                ),
               ],
             ),
           ),
         ],
       ],
+    );
+  }
+
+  void _afterQuestionsSaved() {
+    if (!widget.startNow) return;
+    context.pushReplacement(
+      '/classrooms/${widget.classroomId}/quizzes/${widget.existing!.id}/lobby',
+      extra: {'quiz': widget.existing, 'staff': true},
     );
   }
 }
@@ -191,7 +226,7 @@ class _CreatePhase extends ConsumerStatefulWidget {
   });
   final String classroomId;
   final bool isMonitorOnly;
-  final ValueChanged<QuizModel> onCreated;
+  final void Function(QuizModel, bool) onCreated;
 
   @override
   ConsumerState<_CreatePhase> createState() => _CreatePhaseState();
@@ -300,6 +335,7 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
             scheduledAt: quiz.scheduledAt,
             questionCount: count,
           ),
+          _immediate,
         );
         return;
       }
@@ -309,7 +345,7 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
         message: 'Quiz created. Add questions next.',
         type: AppNotificationType.success,
       );
-      widget.onCreated(quiz);
+      widget.onCreated(quiz, _immediate);
     } catch (e) {
       if (!mounted) return;
       AppNotification.show(
@@ -404,22 +440,30 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
                   spacing: 8,
                   children: snapshot.data!
                       .map(
-                        (topic) => FilterChip(
-                          label: Text(topic.name),
-                          selected: _topicIds.contains(topic.id),
-                          onSelected: (selected) => setState(() {
-                            if (selected) {
-                              _topicIds.add(topic.id);
-                            } else {
-                              _topicIds.remove(topic.id);
-                            }
-                          }),
+                        (topic) => GlassBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          child: FilterChip(
+                            side: BorderSide.none,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            label: Text(topic.name),
+                            selected: _topicIds.contains(topic.id),
+                            onSelected: (selected) => setState(() {
+                              if (selected) {
+                                _topicIds.add(topic.id);
+                              } else {
+                                _topicIds.remove(topic.id);
+                              }
+                            }),
+                          ),
                         ),
                       )
                       .toList(),
                 );
               },
             ),
+            const SizedBox(height: 12),
             AppField(
               child: TextFormField(
                 controller: _amount,
@@ -441,29 +485,47 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
             ),
           ),
           const SizedBox(height: 8),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              _immediate ? 'Start now (opens lobby)' : 'Schedule for later',
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColor.foreground(context),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Start now (opens lobby)',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: AppColor.foreground(context),
+                      ),
+                    ),
+                    Text(
+                      _immediate
+                          ? 'Quiz will be in the lobby immediately — students can join.'
+                          : _scheduledDate == null
+                          ? 'Pick a date and time.'
+                          : _formatDate(_scheduledDate!),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColor.textSecondary(context),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            subtitle: Text(
-              _immediate
-                  ? 'Quiz will be in the lobby immediately — students can join.'
-                  : _scheduledDate == null
-                  ? 'Pick a date and time.'
-                  : _formatDate(_scheduledDate!),
-              style: TextStyle(
-                fontSize: 12,
-                color: AppColor.textSecondary(context),
+              GlassBorder(
+                borderRadius: BorderRadius.circular(24),
+                child: Switch(
+                  value: _immediate,
+                  activeThumbColor: Colors.green,
+                  inactiveThumbColor: Colors.grey,
+                  inactiveTrackColor: Colors.grey.withValues(alpha: 0.35),
+                  trackOutlineColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
+                  onChanged: (v) => setState(() => _immediate = v),
+                ),
               ),
-            ),
-            value: !_immediate,
-            activeThumbColor: AppColor.primary(context),
-            onChanged: (v) => setState(() => _immediate = !v),
+            ],
           ),
           if (!_immediate) ...[
             const SizedBox(height: 8),
@@ -533,39 +595,38 @@ class _TypeTile extends StatelessWidget {
       opacity: enabled ? 1 : 0.4,
       child: GestureDetector(
         onTap: enabled ? onTap : null,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: selected
-                ? AppColor.primaryLight(context)
-                : AppColor.cardBackground(context),
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: AppElevation.soft(context),
-            border: selected
-                ? Border.all(color: AppColor.primary(context), width: 1.5)
-                : null,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 20, color: color),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: color,
+        child: GlassBorder(
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: selected
+                  ? AppColor.primaryLight(context)
+                  : AppColor.cardBackground(context),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 20, color: color),
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
                 ),
-              ),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: AppColor.textSecondary(context),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColor.textSecondary(context),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -749,9 +810,14 @@ class _UpdateDetailsPhaseState extends ConsumerState<_UpdateDetailsPhase> {
 // ---------------------------------------------------------------------------
 
 class _QuestionsPhase extends ConsumerStatefulWidget {
-  const _QuestionsPhase({required this.classroomId, required this.quiz});
+  const _QuestionsPhase({
+    required this.classroomId,
+    required this.quiz,
+    this.onSaved,
+  });
   final String classroomId;
   final QuizModel quiz;
+  final VoidCallback? onSaved;
 
   @override
   ConsumerState<_QuestionsPhase> createState() => _QuestionsPhaseState();
@@ -882,6 +948,7 @@ class _QuestionsPhaseState extends ConsumerState<_QuestionsPhase> {
         message: 'Questions saved.',
         type: AppNotificationType.success,
       );
+      widget.onSaved?.call();
     } catch (e) {
       if (!mounted) return;
       AppNotification.show(
@@ -1008,33 +1075,32 @@ class _QuestionsPhaseState extends ConsumerState<_QuestionsPhase> {
               runSpacing: 8,
               children: topics
                   .map(
-                    (t) => FilterChip(
-                      label: Text(t.name),
-                      selected: _selectedTopicIds.contains(t.id),
-                      onSelected: (v) => setState(() {
-                        if (v) {
-                          _selectedTopicIds.add(t.id);
-                        } else {
-                          _selectedTopicIds.remove(t.id);
-                        }
-                      }),
-                      selectedColor: AppColor.primary(context),
-                      backgroundColor: AppColor.cardBackground(context),
-                      labelStyle: TextStyle(
-                        color: _selectedTopicIds.contains(t.id)
-                            ? Colors.white
-                            : AppColor.foreground(context),
-                        fontWeight: FontWeight.w600,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        side: BorderSide(
+                    (t) => GlassBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      child: FilterChip(
+                        label: Text(t.name),
+                        selected: _selectedTopicIds.contains(t.id),
+                        onSelected: (v) => setState(() {
+                          if (v) {
+                            _selectedTopicIds.add(t.id);
+                          } else {
+                            _selectedTopicIds.remove(t.id);
+                          }
+                        }),
+                        selectedColor: AppColor.primary(context),
+                        backgroundColor: AppColor.cardBackground(context),
+                        labelStyle: TextStyle(
                           color: _selectedTopicIds.contains(t.id)
-                              ? Colors.transparent
-                              : AppColor.border(context),
+                              ? Colors.white
+                              : AppColor.foreground(context),
+                          fontWeight: FontWeight.w600,
                         ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        side: BorderSide.none,
+                        showCheckmark: false,
                       ),
-                      showCheckmark: false,
                     ),
                   )
                   .toList(),
@@ -1247,12 +1313,29 @@ class _QuestionCard extends StatelessWidget {
                 else
                   const Spacer(),
                 if (selectable)
-                  Checkbox(
-                    value: selected,
-                    onChanged: (_) => onToggle?.call(),
-                    activeColor: AppColor.primary(context),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4),
+                  Semantics(
+                    checked: selected,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: onToggle,
+                      child: SizedBox.square(
+                        dimension: 32,
+                        child: QuizzieBg(
+                          shape: BoxShape.circle,
+                          doodle: false,
+                          color: selected ? Colors.green : Colors.grey,
+                          variation: QuizzieBgVariation.soft,
+                          child: Icon(
+                            selected
+                                ? Icons.check_rounded
+                                : Icons.circle_outlined,
+                            size: 17,
+                            color: selected
+                                ? Colors.green
+                                : AppColor.textSecondary(context),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
               ],
@@ -1272,47 +1355,44 @@ class _QuestionCard extends StatelessWidget {
               final isCorrect = entry.key == correctIndex;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isCorrect
-                        ? Colors.green.withValues(alpha: 0.06)
-                        : AppColor.background(context),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isCorrect
-                          ? Colors.green
-                          : AppColor.border(context),
-                      width: isCorrect ? 1.3 : 1,
+                child: GlassBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 7,
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      Text(
-                        '${String.fromCharCode(65 + entry.key)}. ',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: isCorrect
-                              ? Colors.green.shade800
-                              : AppColor.textSecondary(context),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          entry.value,
+                    decoration: BoxDecoration(
+                      color: isCorrect
+                          ? Colors.green.withValues(alpha: 0.06)
+                          : AppColor.background(context),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        Text(
+                          '${String.fromCharCode(65 + entry.key)}. ',
                           style: TextStyle(
                             fontSize: 12,
+                            fontWeight: FontWeight.w800,
                             color: isCorrect
                                 ? Colors.green.shade800
-                                : AppColor.foreground(context),
+                                : AppColor.textSecondary(context),
                           ),
                         ),
-                      ),
-                    ],
+                        Expanded(
+                          child: Text(
+                            entry.value,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isCorrect
+                                  ? Colors.green.shade800
+                                  : AppColor.foreground(context),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );

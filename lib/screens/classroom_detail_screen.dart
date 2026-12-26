@@ -428,70 +428,94 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                           ),
                         ),
                         SliverToBoxAdapter(
-                          child: Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: AppColor.cardBackground(context),
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(20),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    QuizzieAvatar(
-                                      name: classroom.ownerName,
-                                      imageUrl: ownerPfpUrl,
-                                      radius: 16,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Transform.translate(
+                                offset: const Offset(0, -12),
+                                child: Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: AppColor.cardBackground(context),
+                                    borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(24),
                                     ),
-                                    const SizedBox(width: 8),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Tutor',
-                                          style: TextStyle(
-                                            fontSize: 10,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          QuizzieAvatar(
+                                            name: classroom.ownerName,
+                                            imageUrl: ownerPfpUrl,
+                                            radius: 16,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                'Tutor',
+                                                style: TextStyle(
+                                                  fontSize: 10,
+                                                  color: AppColor.textSecondary(
+                                                    context,
+                                                  ),
+                                                ),
+                                              ),
+                                              Text(
+                                                classroom.ownerName,
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColor.foreground(
+                                                    context,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.people_outline,
+                                            size: 18,
                                             color: AppColor.textSecondary(
                                               context,
                                             ),
                                           ),
-                                        ),
-                                        Text(
-                                          classroom.ownerName,
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColor.foreground(context),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            '${classroom.memberCount} Members',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColor.foreground(
+                                                context,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.people_outline,
-                                      size: 18,
-                                      color: AppColor.textSecondary(context),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      '${classroom.memberCount} Members',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColor.foreground(context),
+                                        ],
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ],
-                            ),
+                              ),
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 0,
+                                height: 12,
+                                child: ColoredBox(
+                                  color: AppColor.cardBackground(context),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ];

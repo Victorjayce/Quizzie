@@ -2,6 +2,8 @@ import 'package:quizzie/core/widgets/app_button.dart';
 
 import '../core/widgets/quizzie_bg.dart';
 import '../core/widgets/quizzie_avatar.dart';
+import '../core/widgets/floating_icon_button.dart';
+import '../core/widgets/glass_border.dart';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -78,50 +80,50 @@ class _ClassroomAnalyticsScreenState
 
     return Scaffold(
       backgroundColor: AppColor.background(context),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: AppColor.primary(context),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          SafeArea(
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: SlideTransition(
+                position: _slideAnimation,
+                child: analytics.when(
+                  loading: () => ClassroomAnalyticsSkeleton(),
+                  error: (e, _) =>
+                      _ErrorState(error: e, onRetry: notifier.refresh),
+                  data: (data) => _buildBody(context, data, notifier),
+                ),
+              ),
+            ),
           ),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          'Analytics',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            color: AppColor.primary(context),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    FloatingIconButton(
+                      icon: Icons.arrow_back_rounded,
+                      tooltip: 'Back',
+                      onPressed: () => context.pop(),
+                    ),
+                    FloatingIconButton(
+                      icon: Icons.refresh_rounded,
+                      tooltip: 'Refresh',
+                      onPressed: analytics.isLoading ? null : notifier.refresh,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Refresh',
-            onPressed: analytics.isLoading ? null : notifier.refresh,
-            icon: Icon(Icons.refresh_rounded, color: AppColor.primary(context)),
-          ),
-          IconButton(
-            tooltip: 'Add sample data',
-            onPressed: () =>
-                AnalyticsMockDataActions.add(context, ref, widget.classroomId),
-            icon: Icon(Icons.add_rounded, color: AppColor.primary(context)),
-          ),
-          const SizedBox(width: 4),
         ],
-      ),
-      body: FadeTransition(
-        opacity: _fadeAnimation,
-        child: SlideTransition(
-          position: _slideAnimation,
-          child: analytics.when(
-            loading: () => ClassroomAnalyticsSkeleton(),
-            error: (e, _) => _ErrorState(error: e, onRetry: notifier.refresh),
-            data: (data) => _buildBody(context, data, notifier),
-          ),
-        ),
       ),
     );
   }
@@ -173,7 +175,7 @@ class _ClassroomAnalyticsScreenState
               },
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 64, 16, 0),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               Row(
@@ -490,13 +492,16 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColor.primaryLight(context),
-              borderRadius: BorderRadius.circular(10),
+          GlassBorder(
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColor.primaryLight(context),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 18, color: AppColor.primary(context)),
             ),
-            child: Icon(icon, size: 18, color: AppColor.primary(context)),
           ),
           const SizedBox(width: 10),
           Expanded(

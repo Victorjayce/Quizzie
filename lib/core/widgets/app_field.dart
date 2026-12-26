@@ -32,6 +32,7 @@ class AppField extends StatelessWidget {
     prefixIcon: prefixIcon,
     suffixIcon: suffixIcon,
     filled: false,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     border: InputBorder.none,
     enabledBorder: InputBorder.none,
     focusedBorder: OutlineInputBorder(

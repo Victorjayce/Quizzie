@@ -7,7 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../../app/app_colors.dart';
-import '../../app/app_elevation.dart';
+import 'app_field.dart';
+import 'glass_border.dart';
 import '../../core/widgets/app_notification.dart';
 import '../../features/classrooms/announcements_notifier.dart';
 
@@ -155,138 +156,129 @@ class _CreateAnnouncementSheetState
     return AnimatedPadding(
       duration: const Duration(milliseconds: 200),
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColor.cardBackground(context),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColor.border(context),
-                  borderRadius: BorderRadius.circular(4),
+      child: GlassBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColor.cardBackground(context),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const GlassSheetHandle(),
+              const SizedBox(height: 20),
+              Text(
+                'New Announcement',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppColor.foreground(context),
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'New Announcement',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: AppColor.foreground(context),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              decoration: BoxDecoration(
-                color: AppColor.background(context),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: AppElevation.soft(context),
-              ),
-              child: TextField(
-                controller: _controller,
-                autofocus: true,
-                maxLines: 4,
-                minLines: 3,
-                style: TextStyle(color: AppColor.foreground(context)),
-                decoration: InputDecoration(
-                  hintText:
-                      'Share updates... (optional if attaching a document)',
-                  hintStyle: TextStyle(color: AppColor.textSecondary(context)),
-                  filled: false,
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 16,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(
-                      color: AppColor.primary(context),
-                      width: 2,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (_selectedFiles.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _selectedFiles
-                    .map(
-                      (f) => Chip(
-                        label: Text(
-                          f.name,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        onDeleted: () =>
-                            setState(() => _selectedFiles.remove(f)),
-                        deleteIcon: const Icon(Icons.close, size: 16),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ],
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                AppButton.outlined(
-                  onPressed: _isSubmitting ? null : _pickFiles,
-                  icon: const Icon(Icons.attach_file),
-                  label: const Text('Attach'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColor.primary(context),
-                    side: BorderSide.none,
-                    shape: RoundedRectangleBorder(
+              AppField(
+                child: TextField(
+                  controller: _controller,
+                  autofocus: true,
+                  maxLines: 4,
+                  minLines: 3,
+                  style: TextStyle(color: AppColor.foreground(context)),
+                  decoration: InputDecoration(
+                    hintText:
+                        'Share updates... (optional if attaching a document)',
+                    hintStyle: TextStyle(
+                      color: AppColor.textSecondary(context),
+                    ),
+                    filled: false,
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 14,
+                      horizontal: 16,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: AppColor.primary(context),
+                        width: 2,
+                      ),
                     ),
                   ),
                 ),
-                const Spacer(),
-                AppButton.filled(
-                  onPressed: _isSubmitting ? null : _submit,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColor.primary(context),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: _isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
+              ),
+              if (_selectedFiles.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _selectedFiles
+                      .map(
+                        (f) => Chip(
+                          label: Text(
+                            f.name,
+                            style: const TextStyle(fontSize: 12),
                           ),
-                        )
-                      : const Text(
-                          'Post',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
+                          onDeleted: () =>
+                              setState(() => _selectedFiles.remove(f)),
+                          deleteIcon: const Icon(Icons.close, size: 16),
                         ),
+                      )
+                      .toList(),
                 ),
               ],
-            ),
-          ],
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  AppButton.outlined(
+                    onPressed: _isSubmitting ? null : _pickFiles,
+                    icon: const Icon(Icons.attach_file),
+                    label: const Text('Attach'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColor.primary(context),
+                      side: BorderSide.none,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  AppButton.filled(
+                    onPressed: _isSubmitting ? null : _submit,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColor.primary(context),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: _isSubmitting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text(
+                            'Post',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

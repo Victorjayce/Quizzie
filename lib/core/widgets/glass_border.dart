@@ -26,6 +26,24 @@ class GlassBorder extends StatelessWidget {
   );
 }
 
+class GlassSheetHandle extends StatelessWidget {
+  const GlassSheetHandle({super.key});
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: GlassBorder(
+      borderRadius: BorderRadius.circular(4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.grey.withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: const SizedBox(width: 40, height: 6),
+      ),
+    ),
+  );
+}
+
 class GlassMenuBorder extends RoundedRectangleBorder {
   const GlassMenuBorder({this.dark = false})
     : super(borderRadius: const BorderRadius.all(Radius.circular(18)));

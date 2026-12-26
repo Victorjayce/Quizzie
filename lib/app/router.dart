@@ -186,6 +186,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             classroomId: state.pathParameters['id']!,
             role: extra?['role'] as String? ?? 'student',
             existing: extra?['quiz'] as QuizModel?,
+            startNow: extra?['startNow'] == true,
           );
         },
       ),

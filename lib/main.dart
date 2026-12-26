@@ -71,13 +71,15 @@ class _QuizzieAppState extends ConsumerState<QuizzieApp> {
       }
       final rooms = ref.watch(classroomsProvider);
       ref.listen(classroomsProvider, (_, next) {
-        if (!next.isLoading && next.hasValue)
+        if (!next.isLoading && next.hasValue) {
           _syncAndPreloadClassrooms(next.value!);
+        }
       });
       final hub = ref.read(classroomHubClientProvider);
       hub.onReconnected = () => refreshClassroomData(ref);
-      if (!rooms.isLoading && rooms.hasValue)
+      if (!rooms.isLoading && rooms.hasValue) {
         _syncAndPreloadClassrooms(rooms.value!);
+      }
       if (!identical(_boundHub, hub)) {
         bindHubHandlers(ref);
         _boundHub = hub;
@@ -159,8 +161,9 @@ class _QuizzieAppState extends ConsumerState<QuizzieApp> {
   Future<void> _resumeActiveQuiz(int generation) async {
     try {
       final ongoing = await ref.read(quizControllerProvider).ongoing();
-      if (!mounted || generation != _sessionGeneration || ongoing == null)
+      if (!mounted || generation != _sessionGeneration || ongoing == null) {
         return;
+      }
       final context = rootNavigatorKey.currentContext;
       if (context == null || !context.mounted) return;
       final accepted = await AppDialog.show<bool>(
