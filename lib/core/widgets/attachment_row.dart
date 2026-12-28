@@ -10,7 +10,6 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../app/app_colors.dart';
-import '../../app/app_elevation.dart';
 import '../../app/providers.dart';
 import '../../core/widgets/app_notification.dart';
 import '../../core/widgets/image_viewer.dart';
@@ -309,14 +308,15 @@ class _AttachmentRowState extends ConsumerState<AttachmentRowWidget> {
 
     final localImage = pathToUse != null && File(pathToUse).existsSync();
 
-    return GlassBorder(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GlassBorder(
       borderRadius: BorderRadius.circular(12),
+      color: AppColor.glassSurface(context),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
           color: AppColor.background(context),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.transparent),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -403,6 +403,7 @@ class _AttachmentRowState extends ConsumerState<AttachmentRowWidget> {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -470,15 +471,18 @@ class _AttachmentRowState extends ConsumerState<AttachmentRowWidget> {
 
     if (isImage) return _buildImageCard(context, localState);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColor.background(context),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GlassBorder(
         borderRadius: BorderRadius.circular(8),
-        boxShadow: AppElevation.soft(context),
-      ),
-      child: Row(
+        color: AppColor.glassSurface(context),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColor.background(context),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
         children: [
           Expanded(
             child: GestureDetector(
@@ -547,6 +551,8 @@ class _AttachmentRowState extends ConsumerState<AttachmentRowWidget> {
             _buildActionMenu(isDownloaded || _localPath != null),
           ],
         ],
+          ),
+        ),
       ),
     );
   }

@@ -39,7 +39,7 @@ class QuizzieAvatar extends StatelessWidget {
       child: QuizzieBg(
         variation: QuizzieBgVariation.soft,
         shape: BoxShape.circle,
-        doodle: false,
+        mode: QuizzieBgMode.nodoodle,
         borderRadius: BorderRadius.circular(radius),
         child: Center(
           child: Text(

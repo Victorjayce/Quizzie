@@ -1,4 +1,3 @@
-import '../../app/app_elevation.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -212,7 +211,7 @@ class _JoinClassroomSheetState extends ConsumerState<JoinClassroomSheet> {
                     child: QuizzieBg(
                       color: hasChar ? AppColor.primary(context) : Colors.grey,
                       variation: QuizzieBgVariation.subtle,
-                      doodle: false,
+                      mode: QuizzieBgMode.nodoodle,
                       borderRadius: BorderRadius.circular(10),
                       child: Center(
                         child: Text(
@@ -340,12 +339,14 @@ class _JoinClassroomSheetState extends ConsumerState<JoinClassroomSheet> {
         ),
       ),
       const SizedBox(height: 16),
-      Container(
+      GlassBorder(
+        borderRadius: BorderRadius.circular(16),
+        color: AppColor.glassSurface(context),
+        child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColor.background(context),
           borderRadius: BorderRadius.circular(16),
-          boxShadow: AppElevation.soft(context),
         ),
         child: Row(
           children: [
@@ -441,6 +442,7 @@ class _JoinClassroomSheetState extends ConsumerState<JoinClassroomSheet> {
               ),
             ),
           ],
+        ),
         ),
       ),
       if (_requestError != null) ...[

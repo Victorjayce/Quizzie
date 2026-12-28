@@ -83,13 +83,11 @@ class AnnouncementCard extends StatelessWidget {
 
     return GlassBorder(
       borderRadius: BorderRadius.circular(16),
+      color: isPinned ? AppColor.primaryLight(context) : AppColor.glassSurface(context),
       child: Container(
         decoration: BoxDecoration(
           color: AppColor.cardBackground(context),
           borderRadius: BorderRadius.circular(16),
-          border: isPinned
-              ? Border.all(color: AppColor.primary(context), width: 1.5)
-              : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

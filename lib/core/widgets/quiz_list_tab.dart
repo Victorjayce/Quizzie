@@ -173,6 +173,7 @@ class _QuizListTabState extends ConsumerState<QuizListTab> {
   }
 
   Widget _emptyState(BuildContext context) => GlassBorder(
+    color: AppColor.glassSurface(context),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(

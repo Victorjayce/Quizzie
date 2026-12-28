@@ -1,6 +1,7 @@
 import 'package:quizzie/core/widgets/app_button.dart';
 
 import '../core/widgets/app_field.dart';
+import '../core/widgets/glass_border.dart';
 
 import 'dart:async';
 
@@ -274,7 +275,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                   const SizedBox(height: 24),
 
                   // --- Sliding Toggle Switch ---
-                  Container(
+                  GlassBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    color: AppColor.primaryLight(context),
+                    child: Container(
                     height: 52,
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
@@ -291,17 +295,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                           curve: Curves.easeInOutCubic,
                           child: FractionallySizedBox(
                             widthFactor: 0.5,
-                            child: Container(
+                            child: GlassBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              color: AppColor.glassSurface(context),
+                              child: Container(
                               decoration: BoxDecoration(
                                 color: AppColor.cardBackground(context),
                                 borderRadius: BorderRadius.circular(10),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.05),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
+                              ),
                               ),
                             ),
                           ),
@@ -349,6 +350,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                           ],
                         ),
                       ],
+                    ),
                     ),
                   ),
                   const SizedBox(height: 32),
@@ -782,7 +784,10 @@ class _RoleTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: AnimatedContainer(
+      child: GlassBorder(
+        borderRadius: BorderRadius.circular(12),
+        color: selected ? AppColor.primaryLight(context) : AppColor.glassSurface(context),
+        child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -790,12 +795,6 @@ class _RoleTile extends StatelessWidget {
               ? AppColor.primaryLight(context)
               : AppColor.cardBackground(context),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected
-                ? AppColor.primary(context)
-                : AppColor.border(context),
-            width: selected ? 2 : 1,
-          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -869,18 +868,13 @@ class _RoleTile extends StatelessWidget {
                     color: AppColor.primary(context),
                     size: 24,
                   )
-                : Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColor.border(context),
-                        width: 2,
-                      ),
-                    ),
+                : GlassBorder(
+                    shape: BoxShape.circle,
+                    color: AppColor.glassSurface(context),
+                    child: const SizedBox.square(dimension: 24),
                   ),
           ],
+        ),
         ),
       ),
     );

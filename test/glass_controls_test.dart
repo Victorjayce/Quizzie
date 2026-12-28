@@ -48,6 +48,6 @@ void main() {
       ),
     );
     expect(find.byType(QuizzieBg), findsOneWidget);
-    expect(find.byType(GlassBorder), findsNWidgets(2));
+    expect(find.byType(GlassBorder), findsOneWidget);
   });
 }

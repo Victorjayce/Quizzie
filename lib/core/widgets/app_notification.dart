@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_colors.dart';
-import 'glass_border.dart';
 import 'quizzie_bg.dart';
 
 enum AppNotificationType { success, error, info }
@@ -184,15 +183,13 @@ class _AppNotificationBannerState extends State<AppNotificationBanner>
                           padding: const EdgeInsets.only(left: 4),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: GlassBorder(
+                            child: QuizzieBg(
                               shape: BoxShape.circle,
-                              child: Container(
+                              mode: QuizzieBgMode.glint,
+                              color: color,
+                              child: SizedBox(
                                 width: 40,
                                 height: 40,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.18),
-                                  shape: BoxShape.circle,
-                                ),
                                 child: Icon(
                                   icon,
                                   color: Colors.white,
@@ -219,8 +216,10 @@ class _AppNotificationBannerState extends State<AppNotificationBanner>
                           opacity: expand,
                           child: IgnorePointer(
                             ignoring: expand < 0.8,
-                            child: GlassBorder(
+                            child: QuizzieBg(
                               shape: BoxShape.circle,
+                              mode: QuizzieBgMode.glint,
+                              color: color,
                               child: SizedBox.square(
                                 dimension: 36,
                                 child: IconButton(

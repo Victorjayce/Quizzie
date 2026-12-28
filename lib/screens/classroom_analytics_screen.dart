@@ -494,6 +494,7 @@ class _SectionHeader extends StatelessWidget {
         children: [
           GlassBorder(
             borderRadius: BorderRadius.circular(10),
+            color: AppColor.primaryLight(context),
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
@@ -781,7 +782,7 @@ class _MiniStat extends StatelessWidget {
     return QuizzieBg(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       variation: QuizzieBgVariation.subtle,
-      doodle: false,
+      mode: QuizzieBgMode.nodoodle,
       borderRadius: BorderRadius.circular(10),
       child: Column(
         children: [
@@ -830,7 +831,7 @@ class _SearchSortBar extends StatelessWidget {
             height: 44,
             child: QuizzieBg(
               variation: QuizzieBgVariation.subtle,
-              doodle: false,
+              mode: QuizzieBgMode.nodoodle,
               borderRadius: BorderRadius.circular(12),
               child: TextField(
                 controller: controller,
@@ -940,17 +941,16 @@ class _StudentCard extends StatelessWidget {
                 bottom: -4,
                 child: GestureDetector(
                   onTap: onEditTap,
-                  child: Container(
+                  child: GlassBorder(
+                    shape: BoxShape.circle,
+                    color: AppColor.glassSurface(context),
+                    child: Padding(
                     padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      color: AppColor.cardBackground(context),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColor.border(context)),
-                    ),
                     child: Icon(
                       Icons.edit_outlined,
                       size: 10,
                       color: AppColor.textSecondary(context),
+                    ),
                     ),
                   ),
                 ),
@@ -1076,7 +1076,7 @@ class _SmallStatChip extends StatelessWidget {
     return QuizzieBg(
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
       variation: QuizzieBgVariation.subtle,
-      doodle: false,
+      mode: QuizzieBgMode.nodoodle,
       borderRadius: BorderRadius.circular(8),
       child: Column(
         children: [

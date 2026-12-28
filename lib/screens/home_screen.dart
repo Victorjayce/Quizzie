@@ -6,7 +6,7 @@ import 'package:quizzie/core/sethub.dart';
 import 'package:quizzie/core/widgets/homeskeleton.dart';
 
 import '../app/app_colors.dart';
-import '../app/app_elevation.dart';
+import '../core/widgets/glass_border.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/quizzie_bg.dart';
 import '../core/widgets/floating_icon_button.dart';
@@ -293,12 +293,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
-        child: Container(
+        child: GlassBorder(
+          borderRadius: BorderRadius.circular(24),
+          color: AppColor.glassSurface(context),
+          child: Container(
           padding: const EdgeInsets.all(32),
           decoration: BoxDecoration(
-            boxShadow: AppElevation.soft(context),
-            borderRadius: BorderRadius.circular(24),
             color: AppColor.cardBackground(context).withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(24),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -365,6 +367,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ),
               ],
             ],
+          ),
           ),
         ),
       ),
@@ -454,11 +457,13 @@ class _ClassroomCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => context.push('/classrooms/${room.id}'),
-      child: Container(
+      child: GlassBorder(
+        borderRadius: BorderRadius.circular(20),
+        color: AppColor.glassSurface(context),
+        child: Container(
         decoration: BoxDecoration(
           color: AppColor.background(context),
           borderRadius: BorderRadius.circular(20),
-          boxShadow: AppElevation.soft(context),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -514,7 +519,7 @@ class _ClassroomCard extends StatelessWidget {
                         color: Colors.grey,
                         opacity: 0.7,
                         variation: QuizzieBgVariation.soft,
-                        doodle: false,
+                        mode: QuizzieBgMode.nodoodle,
                         borderRadius: BorderRadius.circular(20),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 7,
@@ -616,6 +621,7 @@ class _ClassroomCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

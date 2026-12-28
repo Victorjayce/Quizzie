@@ -646,6 +646,7 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen>
             : () => _renameTopic(topicId, label),
         child: GlassBorder(
           borderRadius: BorderRadius.circular(20),
+          color: isSelected ? AppColor.primary(context) : AppColor.glassSurface(context),
           child: ChoiceChip(
             label: Text(label),
             selected: isSelected,
@@ -781,6 +782,9 @@ class _QuestionCard extends StatelessWidget {
                     width: itemWidth,
                     child: GlassBorder(
                       borderRadius: BorderRadius.circular(10),
+                      color: isCorrect
+                          ? Colors.green.withValues(alpha: 0.15)
+                          : AppColor.primaryLight(context),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,

@@ -220,6 +220,7 @@ class _QuestionEditorViewState extends ConsumerState<QuestionEditorView> {
                   // Question text
                   GlassBorder(
                     borderRadius: BorderRadius.circular(16),
+                    color: AppColor.glassSurface(context),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: AppColor.cardBackground(context),
@@ -289,7 +290,7 @@ class _QuestionEditorViewState extends ConsumerState<QuestionEditorView> {
                                 dimension: 32,
                                 child: QuizzieBg(
                                   shape: BoxShape.circle,
-                                  doodle: false,
+                                  mode: QuizzieBgMode.nodoodle,
                                   color: i == _correctIndex
                                       ? Colors.green
                                       : Colors.grey,
@@ -311,6 +312,9 @@ class _QuestionEditorViewState extends ConsumerState<QuestionEditorView> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: GlassBorder(
+                            color: i == _correctIndex
+                                ? Colors.green.withValues(alpha: 0.12)
+                                : AppColor.glassSurface(context),
                             borderRadius: BorderRadius.circular(12),
                             child: DecoratedBox(
                               decoration: BoxDecoration(
@@ -378,7 +382,7 @@ class _QuestionEditorViewState extends ConsumerState<QuestionEditorView> {
                       color: Colors.grey,
                       variation: QuizzieBgVariation.soft,
                       opacity: 0.65,
-                      doodle: false,
+                      mode: QuizzieBgMode.nodoodle,
                       borderRadius: BorderRadius.circular(16),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -409,7 +413,7 @@ class _QuestionEditorViewState extends ConsumerState<QuestionEditorView> {
                   else
                     QuizzieBg(
                       color: AppColor.primary(context),
-                      doodle: false,
+                      mode: QuizzieBgMode.nodoodle,
                       borderRadius: BorderRadius.circular(16),
                       child: IconButton(
                         tooltip: 'Save question',

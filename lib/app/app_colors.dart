@@ -16,6 +16,20 @@ class AppColor {
   static Color cardBackground(BuildContext context) =>
       _isDark(context) ? Colors.black : Colors.white;
 
+  /// Neutral tone for glass edges on the scaffold.
+  static Color glassSurface(BuildContext context) =>
+      _isDark(context) ? const Color(0xFF242428) : const Color(0xFFE4E6EE);
+
+  static Color glassTone(Color color) {
+    final opaque = color.withValues(alpha: 1);
+    final tone = opaque == Colors.black
+        ? const Color(0xFF242428)
+        : opaque == Colors.white || opaque == const Color(0xFFF6F7FB)
+        ? const Color(0xFFE4E6EE)
+        : opaque;
+    return tone.withValues(alpha: color.a);
+  }
+
   /// The border color for cards and inputs.
   static Color border(BuildContext context) => _isDark(context)
       ? const Color.fromARGB(255, 27, 27, 27)

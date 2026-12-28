@@ -11,6 +11,7 @@ class AppField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GlassBorder(
     borderRadius: BorderRadius.circular(12),
+    color: AppColor.glassSurface(context),
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: AppColor.cardBackground(context),

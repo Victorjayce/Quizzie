@@ -442,6 +442,9 @@ class _CreatePhaseState extends ConsumerState<_CreatePhase> {
                       .map(
                         (topic) => GlassBorder(
                           borderRadius: BorderRadius.circular(20),
+                          color: _topicIds.contains(topic.id)
+                              ? AppColor.primary(context)
+                              : AppColor.glassSurface(context),
                           child: FilterChip(
                             side: BorderSide.none,
                             shape: RoundedRectangleBorder(
@@ -597,6 +600,7 @@ class _TypeTile extends StatelessWidget {
         onTap: enabled ? onTap : null,
         child: GlassBorder(
           borderRadius: BorderRadius.circular(14),
+          color: selected ? AppColor.primaryLight(context) : AppColor.cardBackground(context),
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -1077,6 +1081,9 @@ class _QuestionsPhaseState extends ConsumerState<_QuestionsPhase> {
                   .map(
                     (t) => GlassBorder(
                       borderRadius: BorderRadius.circular(20),
+                      color: _selectedTopicIds.contains(t.id)
+                          ? AppColor.primary(context)
+                          : AppColor.glassSurface(context),
                       child: FilterChip(
                         label: Text(t.name),
                         selected: _selectedTopicIds.contains(t.id),
@@ -1263,12 +1270,6 @@ class _QuestionCard extends StatelessWidget {
         color: AppColor.cardBackground(context),
         borderRadius: BorderRadius.circular(14),
       ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        border: selected
-            ? Border.all(color: AppColor.primary(context), width: 1.5)
-            : null,
-      ),
       child: QuizzieBg(
         variant: true,
         padding: const EdgeInsets.all(14),
@@ -1322,7 +1323,7 @@ class _QuestionCard extends StatelessWidget {
                         dimension: 32,
                         child: QuizzieBg(
                           shape: BoxShape.circle,
-                          doodle: false,
+                          mode: QuizzieBgMode.nodoodle,
                           color: selected ? Colors.green : Colors.grey,
                           variation: QuizzieBgVariation.soft,
                           child: Icon(
@@ -1357,6 +1358,9 @@ class _QuestionCard extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 6),
                 child: GlassBorder(
                   borderRadius: BorderRadius.circular(8),
+                  color: isCorrect
+                      ? Colors.green.withValues(alpha: 0.06)
+                      : AppColor.background(context),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,

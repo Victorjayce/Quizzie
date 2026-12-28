@@ -19,7 +19,7 @@ void main() {
                 color: Colors.teal,
                 shape: BoxShape.circle,
                 variant: true,
-                doodle: doodle,
+                mode: doodle ? QuizzieBgMode.fullpack : QuizzieBgMode.nodoodle,
                 child: const SizedBox.expand(),
               ),
             ),

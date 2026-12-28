@@ -592,6 +592,7 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                       alignment: Alignment.bottomLeft,
                       child: GlassBorder(
                         borderRadius: BorderRadius.circular(32),
+                        color: AppColor.glassSurface(context),
                         child: Container(
                           height: 64,
                           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -961,12 +962,12 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
             children: [
               GlassBorder(
                 borderRadius: BorderRadius.circular(16),
+                color: AppColor.glassSurface(context),
                 child: Container(
                   padding: const EdgeInsets.all(32),
                   decoration: BoxDecoration(
                     color: AppColor.background(context),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.transparent, width: 1.0),
                   ),
                   child: Column(
                     children: [
@@ -1195,6 +1196,7 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
           else if (pendingRequests.isNotEmpty) ...[
             GlassBorder(
               borderRadius: BorderRadius.circular(16),
+              color: AppColor.primaryLight(context),
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -1233,15 +1235,12 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                         padding: const EdgeInsets.only(bottom: 8),
                         child: GlassBorder(
                           borderRadius: BorderRadius.circular(12),
+                          color: AppColor.glassSurface(context),
                           child: Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: AppColor.background(context),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: Colors.transparent,
-                                width: 1.0,
-                              ),
                             ),
                             child: Row(
                               children: [
@@ -1344,15 +1343,16 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
             isGlobalTutor,
           );
 
-          return GlassBorder(
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: GlassBorder(
             borderRadius: BorderRadius.circular(12),
+            color: AppColor.glassSurface(context),
             child: Container(
-              margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AppColor.background(context),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.transparent, width: 1.0),
               ),
               child: Row(
                 children: [
@@ -1460,6 +1460,7 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                     ),
                 ],
               ),
+            ),
             ),
           );
         }),
@@ -1834,6 +1835,7 @@ class _ClassroomNavItem extends StatelessWidget {
                   duration: const Duration(milliseconds: 250),
                   child: GlassBorder(
                     borderRadius: BorderRadius.circular(24),
+                    color: AppColor.primaryLight(context),
                     child: const SizedBox.expand(),
                   ),
                 ),

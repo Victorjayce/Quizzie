@@ -29,12 +29,8 @@ class FloatingIconButton extends StatelessWidget {
       dimension: size,
       child: QuizzieBg(
         shape: BoxShape.circle,
-        doodle: false,
-        color: color ?? Colors.grey,
-        opacity: 0.55,
-        variation: color == null
-            ? QuizzieBgVariation.soft
-            : QuizzieBgVariation.vivid,
+        mode: QuizzieBgMode.glint,
+        color: color ?? AppColor.glassSurface(context),
         child: IconButton(
           tooltip: tooltip,
           onPressed: onPressed,
@@ -70,13 +66,18 @@ class GlassFab extends StatelessWidget {
   Widget build(BuildContext context) => QuizzieBg(
     shape: BoxShape.circle,
     color: backgroundColor,
-    variant: true,
+    mode: QuizzieBgMode.glint,
     child: SizedBox.square(
       dimension: 48,
       child: IconButton(
         tooltip: tooltip,
         onPressed: onPressed,
-        icon: Icon(icon, color: foregroundColor),
+        icon: Icon(
+          icon,
+          color: foregroundColor == Colors.white
+              ? backgroundColor
+              : foregroundColor,
+        ),
       ),
     ),
   );

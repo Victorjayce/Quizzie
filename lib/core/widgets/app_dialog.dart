@@ -1,11 +1,11 @@
 import 'package:quizzie/core/widgets/app_button.dart';
 
 import 'glass_border.dart';
+import 'app_field.dart';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_colors.dart';
-import '../../app/app_elevation.dart';
 
 class AppDialog {
   static Future<T?> show<T>({
@@ -292,12 +292,7 @@ class AppDialogField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColor.background(context),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: AppElevation.soft(context),
-          ),
+        AppField(
           child: TextFormField(
             controller: controller,
             obscureText: obscureText,
