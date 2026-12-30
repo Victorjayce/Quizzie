@@ -77,10 +77,27 @@ final routerProvider = Provider<GoRouter>(
       ),
       GoRoute(
         path: '/classrooms/:id',
-        pageBuilder: (_, state) => CupertinoPage(
+        pageBuilder: (_, state) => CustomTransitionPage(
+          key: state.pageKey,
           child: ClassroomDetailScreen(
             classroomId: state.pathParameters['id']!,
           ),
+          transitionDuration: const Duration(milliseconds: 500),
+          reverseTransitionDuration: const Duration(milliseconds: 250),
+          transitionsBuilder: (context, animation, _, child) {
+            final progress = animation.drive(
+              CurveTween(curve: Curves.easeOutCubic),
+            );
+            return FadeTransition(
+              opacity: progress,
+              child: SlideTransition(
+                position: progress.drive(
+                  Tween(begin: const Offset(0.035, 0), end: Offset.zero),
+                ),
+                child: child,
+              ),
+            );
+          },
         ),
       ),
       GoRoute(
@@ -88,8 +105,8 @@ final routerProvider = Provider<GoRouter>(
         pageBuilder: (_, state) => CustomTransitionPage(
           key: state.pageKey,
           child: const ProfileScreen(),
-          transitionDuration: const Duration(milliseconds: 320),
-          reverseTransitionDuration: const Duration(milliseconds: 260),
+          transitionDuration: const Duration(milliseconds: 500),
+          reverseTransitionDuration: const Duration(milliseconds: 250),
           transitionsBuilder: (context, animation, _, child) {
             final progress = animation.drive(
               CurveTween(curve: Curves.easeOutCubic),
@@ -108,16 +125,50 @@ final routerProvider = Provider<GoRouter>(
       ),
       GoRoute(
         path: '/classrooms/:id/settings',
-        pageBuilder: (_, state) => CupertinoPage(
+        pageBuilder: (_, state) => CustomTransitionPage(
+          key: state.pageKey,
           child: ClassroomSettingsScreen(
             classroomId: state.pathParameters['id']!,
           ),
+          transitionDuration: const Duration(milliseconds: 500),
+          reverseTransitionDuration: const Duration(milliseconds: 250),
+          transitionsBuilder: (context, animation, _, child) {
+            final progress = animation.drive(
+              CurveTween(curve: Curves.easeOutCubic),
+            );
+            return FadeTransition(
+              opacity: progress,
+              child: SlideTransition(
+                position: progress.drive(
+                  Tween(begin: const Offset(0.035, 0), end: Offset.zero),
+                ),
+                child: child,
+              ),
+            );
+          },
         ),
       ),
       GoRoute(
         path: '/classrooms/:id/questions',
-        pageBuilder: (_, state) => CupertinoPage(
+        pageBuilder: (_, state) => CustomTransitionPage(
+          key: state.pageKey,
           child: QuestionBankScreen(classroomId: state.pathParameters['id']!),
+          transitionDuration: const Duration(milliseconds: 500),
+          reverseTransitionDuration: const Duration(milliseconds: 250),
+          transitionsBuilder: (context, animation, _, child) {
+            final progress = animation.drive(
+              CurveTween(curve: Curves.easeOutCubic),
+            );
+            return FadeTransition(
+              opacity: progress,
+              child: SlideTransition(
+                position: progress.drive(
+                  Tween(begin: const Offset(0.035, 0), end: Offset.zero),
+                ),
+                child: child,
+              ),
+            );
+          },
         ),
       ),
       GoRoute(
@@ -132,12 +183,29 @@ final routerProvider = Provider<GoRouter>(
         path: '/classrooms/:id/quizzes/:quizId/lobby',
         pageBuilder: (_, state) {
           final args = state.extra as Map<String, dynamic>;
-          return CupertinoPage(
+          return CustomTransitionPage(
+            key: state.pageKey,
             child: QuizLobbyScreen(
               classroomId: state.pathParameters['id']!,
               quiz: args['quiz'] as QuizModel,
               staff: args['staff'] as bool,
             ),
+            transitionDuration: const Duration(milliseconds: 500),
+            reverseTransitionDuration: const Duration(milliseconds: 250),
+            transitionsBuilder: (context, animation, _, child) {
+              final progress = animation.drive(
+                CurveTween(curve: Curves.easeOutCubic),
+              );
+              return FadeTransition(
+                opacity: progress,
+                child: SlideTransition(
+                  position: progress.drive(
+                    Tween(begin: const Offset(0.035, 0), end: Offset.zero),
+                  ),
+                  child: child,
+                ),
+              );
+            },
           );
         },
       ),
@@ -145,7 +213,8 @@ final routerProvider = Provider<GoRouter>(
         path: '/classrooms/:id/quizzes/:quizId/results',
         pageBuilder: (_, state) {
           final args = state.extra as Map<String, dynamic>;
-          return CupertinoPage(
+          return CustomTransitionPage(
+            key: state.pageKey,
             child: QuizResultsScreen(
               classroomId: state.pathParameters['id']!,
               quiz: args['quiz'] as QuizModel,
@@ -153,6 +222,22 @@ final routerProvider = Provider<GoRouter>(
               allResults: args['allResults'] as bool? ?? false,
               currentUserId: args['currentUserId'] as String?,
             ),
+            transitionDuration: const Duration(milliseconds: 500),
+            reverseTransitionDuration: const Duration(milliseconds: 250),
+            transitionsBuilder: (context, animation, _, child) {
+              final progress = animation.drive(
+                CurveTween(curve: Curves.easeOutCubic),
+              );
+              return FadeTransition(
+                opacity: progress,
+                child: SlideTransition(
+                  position: progress.drive(
+                    Tween(begin: const Offset(0.035, 0), end: Offset.zero),
+                  ),
+                  child: child,
+                ),
+              );
+            },
           );
         },
       ),
@@ -160,11 +245,28 @@ final routerProvider = Provider<GoRouter>(
         path: '/classrooms/:id/quizzes/:quizId/play',
         pageBuilder: (_, state) {
           final args = state.extra as Map<String, dynamic>;
-          return CupertinoPage(
+          return CustomTransitionPage(
+            key: state.pageKey,
             child: QuizPlayerScreen(
               classroomId: state.pathParameters['id']!,
               quiz: args['quiz'] as QuizModel,
             ),
+            transitionDuration: const Duration(milliseconds: 500),
+            reverseTransitionDuration: const Duration(milliseconds: 250),
+            transitionsBuilder: (context, animation, _, child) {
+              final progress = animation.drive(
+                CurveTween(curve: Curves.easeOutCubic),
+              );
+              return FadeTransition(
+                opacity: progress,
+                child: SlideTransition(
+                  position: progress.drive(
+                    Tween(begin: const Offset(0.035, 0), end: Offset.zero),
+                  ),
+                  child: child,
+                ),
+              );
+            },
           );
         },
       ),
@@ -172,30 +274,85 @@ final routerProvider = Provider<GoRouter>(
         path: '/classrooms/:id/quizzes/:quizId/integrity',
         pageBuilder: (_, state) {
           final args = state.extra as Map<String, dynamic>;
-          return CupertinoPage(
+          return CustomTransitionPage(
+            key: state.pageKey,
             child: QuizIntegrityScreen(
               classroomId: state.pathParameters['id']!,
               quiz: args['quiz'] as QuizModel,
             ),
+            transitionDuration: const Duration(milliseconds: 500),
+            reverseTransitionDuration: const Duration(milliseconds: 250),
+            transitionsBuilder: (context, animation, _, child) {
+              final progress = animation.drive(
+                CurveTween(curve: Curves.easeOutCubic),
+              );
+              return FadeTransition(
+                opacity: progress,
+                child: SlideTransition(
+                  position: progress.drive(
+                    Tween(begin: const Offset(0.035, 0), end: Offset.zero),
+                  ),
+                  child: child,
+                ),
+              );
+            },
           );
         },
       ),
       GoRoute(
         path: '/classrooms/:id/quizzes/new',
-        builder: (context, state) => QuizEditorScreen(
-          classroomId: state.pathParameters['id']!,
-          role: (state.extra as Map?)?['role'] as String? ?? 'student',
+        pageBuilder: (_, state) => CustomTransitionPage(
+          key: state.pageKey,
+          child: QuizEditorScreen(
+            classroomId: state.pathParameters['id']!,
+            role: (state.extra as Map?)?['role'] as String? ?? 'student',
+          ),
+          transitionDuration: const Duration(milliseconds: 500),
+          reverseTransitionDuration: const Duration(milliseconds: 250),
+          transitionsBuilder: (context, animation, _, child) {
+            final progress = animation.drive(
+              CurveTween(curve: Curves.easeOutCubic),
+            );
+            return FadeTransition(
+              opacity: progress,
+              child: SlideTransition(
+                position: progress.drive(
+                  Tween(begin: const Offset(0.035, 0), end: Offset.zero),
+                ),
+                child: child,
+              ),
+            );
+          },
         ),
       ),
       GoRoute(
         path: '/classrooms/:id/quizzes/:qid/edit',
-        builder: (context, state) {
+        pageBuilder: (_, state) {
           final extra = state.extra as Map?;
-          return QuizEditorScreen(
-            classroomId: state.pathParameters['id']!,
-            role: extra?['role'] as String? ?? 'student',
-            existing: extra?['quiz'] as QuizModel?,
-            startNow: extra?['startNow'] == true,
+          return CustomTransitionPage(
+            key: state.pageKey,
+            child: QuizEditorScreen(
+              classroomId: state.pathParameters['id']!,
+              role: extra?['role'] as String? ?? 'student',
+              existing: extra?['quiz'] as QuizModel?,
+              startNow: extra?['startNow'] == true,
+            ),
+            transitionDuration: const Duration(milliseconds: 500),
+            reverseTransitionDuration: const Duration(milliseconds: 250),
+            transitionsBuilder: (context, animation, _, child) {
+              final progress = animation.drive(
+                CurveTween(curve: Curves.easeOutCubic),
+              );
+              return FadeTransition(
+                opacity: progress,
+                child: SlideTransition(
+                  position: progress.drive(
+                    Tween(begin: const Offset(0.035, 0), end: Offset.zero),
+                  ),
+                  child: child,
+                ),
+              );
+            },
           );
         },
       ),

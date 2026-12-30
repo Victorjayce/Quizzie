@@ -17,6 +17,7 @@ import '../core/widgets/quizzie_bg.dart';
 import '../app/providers.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/app_notification.dart';
+import '../core/widgets/app_reveal.dart';
 import '../core/widgets/image_viewer.dart';
 import '../features/classrooms/classrooms_notifier.dart';
 import '../data/models/classroom.dart';
@@ -32,45 +33,8 @@ class ClassroomSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _ClassroomSettingsScreenState
-    extends ConsumerState<ClassroomSettingsScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _entranceController;
-  late Animation<Offset> _slideAnimation;
-  late Animation<double> _fadeAnimation;
-  bool _isVisible = false;
+    extends ConsumerState<ClassroomSettingsScreen> {
   bool _isUploadingImage = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _entranceController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 400),
-    );
-    _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.05), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _entranceController,
-            curve: Curves.easeOutCubic,
-          ),
-        );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _entranceController, curve: Curves.easeOut),
-    );
-
-    Future.delayed(const Duration(milliseconds: 350), () {
-      if (mounted) {
-        setState(() => _isVisible = true);
-        _entranceController.forward();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _entranceController.dispose();
-    super.dispose();
-  }
 
   Future<void> _handleImageUpload(ClassroomModel classroom) async {
     PlatformFile? file;
@@ -284,7 +248,6 @@ class _ClassroomSettingsScreenState
     if (classroom == null) {
       return Scaffold(
         backgroundColor: AppColor.background(context),
-
         body: _withBack(
           context,
           detailState.hasError && !detailState.isLoading
@@ -331,212 +294,215 @@ class _ClassroomSettingsScreenState
 
     return Scaffold(
       backgroundColor: AppColor.background(context),
-
       body: _withBack(
         context,
-        AnimatedOpacity(
-          opacity: _isVisible ? 1.0 : 0.0,
-          duration: const Duration(milliseconds: 150),
-          child: FadeTransition(
-            opacity: _fadeAnimation,
-            child: SlideTransition(
-              position: _slideAnimation,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 64, 20, 32),
-                children: [
-                  // --- Profile Info Box (Transparent) ---
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Row(
+        ListView(
+          padding: const EdgeInsets.fromLTRB(20, 64, 20, 32),
+          children: [
+            // --- Header: avatar + name + join code ---
+            AppReveal(
+              delay: const Duration(milliseconds: 300),
+              start: 0.15,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  children: [
+                    Stack(
                       children: [
-                        Stack(
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                if (classroom.imageUrl != null) {
-                                  ImageViewer.show(
-                                    context,
-                                    classroom.imageUrl!,
-                                    'classroom_image_${classroom.id}',
-                                  );
-                                } else {
-                                  AppNotification.show(
-                                    context,
-                                    message: 'No image to view. Tap the camera to add one.',
-                                    type: AppNotificationType.info,
-                                  );
-                                }
-                              },
-                              child: GlassBorder(
-                                shape: BoxShape.circle,
-                                child: Hero(
-                                  tag: 'classroom_image_${classroom.id}',
-                                  child: CircleAvatar(
-                                    radius: 38,
-                                    backgroundColor: AppColor.primaryLight(
-                                      context,
-                                    ),
-                                    backgroundImage: classroom.imageUrl != null
-                                        ? NetworkImage(classroom.imageUrl!)
-                                        : null,
-                                    child: classroom.imageUrl == null
-                                        ? Icon(
-                                            Icons.school_outlined,
-                                            size: 32,
-                                            color: AppColor.primary(context),
-                                          )
-                                        : null,
-                                  ),
-                                ),
+                        GestureDetector(
+                          onTap: () {
+                            if (classroom.imageUrl != null) {
+                              ImageViewer.show(
+                                context,
+                                classroom.imageUrl!,
+                                'classroom_image_${classroom.id}',
+                              );
+                            } else {
+                              AppNotification.show(
+                                context,
+                                message: 'No image to view. Tap the camera to add one.',
+                                type: AppNotificationType.info,
+                              );
+                            }
+                          },
+                          child: GlassBorder(
+                            shape: BoxShape.circle,
+                            child: Hero(
+                              tag: 'classroom_image_${classroom.id}',
+                              child: CircleAvatar(
+                                radius: 38,
+                                backgroundColor: AppColor.primaryLight(context),
+                                backgroundImage: classroom.imageUrl != null
+                                    ? NetworkImage(classroom.imageUrl!)
+                                    : null,
+                                child: classroom.imageUrl == null
+                                    ? Icon(
+                                        Icons.school_outlined,
+                                        size: 32,
+                                        color: AppColor.primary(context),
+                                      )
+                                    : null,
                               ),
                             ),
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-                              child: _isUploadingImage
-                                  ? const SizedBox.square(
-                                      dimension: 36,
-                                      child: Padding(
-                                        padding: EdgeInsets.all(8),
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      ),
-                                    )
-                                  : FloatingIconButton(
-                                      icon: Icons.camera_alt,
-                                      tooltip: 'Change classroom picture',
-                                      size: 36,
-                                      onPressed: _isUploadingImage
-                                          ? null
-                                          : () => _handleImageUpload(classroom),
-                                    ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(width: 20),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      classroom.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColor.foreground(context),
-                                      ),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Edit classroom name',
-                                    visualDensity: VisualDensity.compact,
-                                    icon: Icon(
-                                      Icons.edit_outlined,
-                                      size: 18,
-                                      color: AppColor.textSecondary(context),
-                                    ),
-                                    onPressed: () =>
-                                        _handleNameChange(classroom),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.vpn_key_outlined,
-                                    size: 14,
-                                    color: AppColor.textSecondary(context),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Class Code: ${classroom.joinCode ?? 'N/A'}',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: AppColor.textSecondary(context),
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
                           ),
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: _isUploadingImage
+                              ? const SizedBox.square(
+                                  dimension: 36,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(8),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                )
+                              : FloatingIconButton(
+                                  icon: Icons.camera_alt,
+                                  tooltip: 'Change classroom picture',
+                                  size: 36,
+                                  onPressed: _isUploadingImage
+                                      ? null
+                                      : () => _handleImageUpload(classroom),
+                                ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 32),
-
-                  // --- Academics Section (Individual Containers) ---
-                  Text(
-                    'Academics',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColor.foreground(context),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _SettingsRow(
-                    icon: Icons.list_alt_outlined,
-                    title: 'Question Bank',
-                    subtitle: 'Manage your curriculum questions',
-                    onTap: () =>
-                        context.push('/classrooms/${classroom.id}/questions'),
-                  ),
-                  const SizedBox(height: 12),
-                  _SettingsRow(
-                    icon: Icons.analytics_outlined,
-                    title: 'Class Analytics',
-                    subtitle: 'View student performance data',
-                    onTap: () =>
-                        context.push('/classrooms/${classroom.id}/analytics'),
-                  ),
-
-                  // --- Delete Button (Only for Owner) ---
-                  if (isOwner) ...[
-                    const SizedBox(height: 48),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: AppButton.outlined(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFE53935),
-                          side: BorderSide.none,
-                          backgroundColor: AppColor.background(context),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 14,
+                    const SizedBox(width: 20),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  classroom.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColor.foreground(context),
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Edit classroom name',
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  Icons.edit_outlined,
+                                  size: 18,
+                                  color: AppColor.textSecondary(context),
+                                ),
+                                onPressed: () => _handleNameChange(classroom),
+                              ),
+                            ],
                           ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.vpn_key_outlined,
+                                size: 14,
+                                color: AppColor.textSecondary(context),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Class Code: ${classroom.joinCode ?? 'N/A'}',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColor.textSecondary(context),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        onPressed: () => _handleDelete(classroom),
-                        icon: const Icon(
-                          Icons.delete_forever_rounded,
-                          size: 20,
-                        ),
-                        label: const Text(
-                          'Delete Classroom',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 15,
-                          ),
-                        ),
+                        ],
                       ),
                     ),
                   ],
-                ],
+                ),
               ),
             ),
-          ),
+            const SizedBox(height: 32),
+
+            // --- Academics section ---
+            AppReveal(
+              delay: const Duration(milliseconds: 300),
+              start: 0.3,
+              child: Text(
+                'Academics',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColor.foreground(context),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            AppReveal(
+              delay: const Duration(milliseconds: 300),
+              start: 0.45,
+              child: _SettingsRow(
+                icon: Icons.list_alt_outlined,
+                title: 'Question Bank',
+                subtitle: 'Manage your curriculum questions',
+                onTap: () =>
+                    context.push('/classrooms/${classroom.id}/questions'),
+              ),
+            ),
+            const SizedBox(height: 12),
+            AppReveal(
+              delay: const Duration(milliseconds: 300),
+              start: 0.55,
+              child: _SettingsRow(
+                icon: Icons.analytics_outlined,
+                title: 'Class Analytics',
+                subtitle: 'View student performance data',
+                onTap: () =>
+                    context.push('/classrooms/${classroom.id}/analytics'),
+              ),
+            ),
+
+            // --- Delete button (only for owner) ---
+            if (isOwner) ...[
+              const SizedBox(height: 48),
+              AppReveal(
+                delay: const Duration(milliseconds: 300),
+                start: 0.65,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: AppButton.outlined(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFE53935),
+                      side: BorderSide.none,
+                      backgroundColor: AppColor.background(context),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 14,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    onPressed: () => _handleDelete(classroom),
+                    icon: const Icon(Icons.delete_forever_rounded, size: 20),
+                    label: const Text(
+                      'Delete Classroom',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -571,7 +537,7 @@ class _SettingsRow extends StatelessWidget {
           height: 44,
           decoration: BoxDecoration(
             color: AppColor.primaryLight(context),
-            shape: BoxShape.circle, // Completely circular
+            shape: BoxShape.circle,
           ),
           child: Icon(icon, size: 20, color: AppColor.primary(context)),
         ),

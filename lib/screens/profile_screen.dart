@@ -185,6 +185,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         const SizedBox(height: 12),
                         AppReveal(
+                          delay: const Duration(milliseconds: 300),
                           start: 0.2,
                           child: _SettingsRow(
                             icon: Icons.person_outline_rounded,
@@ -196,6 +197,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         const SizedBox(height: 12),
                         AppReveal(
+                          delay: const Duration(milliseconds: 300),
                           start: 0.35,
                           child: _SettingsRow(
                             icon: Icons.alternate_email_rounded,
@@ -205,6 +207,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         const SizedBox(height: 12),
                         AppReveal(
+                          delay: const Duration(milliseconds: 300),
                           start: 0.5,
                           child: _SettingsRow(
                             icon: Icons.lock_reset_rounded,
