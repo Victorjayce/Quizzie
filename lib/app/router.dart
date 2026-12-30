@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/widgets/app_reveal.dart';
 import '../screens/classroom_detail_screen.dart';
 import '../screens/auth_screen.dart';
 import '../screens/classroom_settings_screen.dart';
@@ -18,6 +19,7 @@ import '../data/models/quiz.dart';
 import 'splash_screen.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
+const _routeRevealDelay = Duration(milliseconds: 300);
 
 final routerProvider = Provider<GoRouter>(
   (_) => GoRouter(
@@ -185,10 +187,13 @@ final routerProvider = Provider<GoRouter>(
           final args = state.extra as Map<String, dynamic>;
           return CustomTransitionPage(
             key: state.pageKey,
-            child: QuizLobbyScreen(
-              classroomId: state.pathParameters['id']!,
-              quiz: args['quiz'] as QuizModel,
-              staff: args['staff'] as bool,
+            child: AppReveal(
+              delay: _routeRevealDelay,
+              child: QuizLobbyScreen(
+                classroomId: state.pathParameters['id']!,
+                quiz: args['quiz'] as QuizModel,
+                staff: args['staff'] as bool,
+              ),
             ),
             transitionDuration: const Duration(milliseconds: 500),
             reverseTransitionDuration: const Duration(milliseconds: 250),
@@ -215,12 +220,15 @@ final routerProvider = Provider<GoRouter>(
           final args = state.extra as Map<String, dynamic>;
           return CustomTransitionPage(
             key: state.pageKey,
-            child: QuizResultsScreen(
-              classroomId: state.pathParameters['id']!,
-              quiz: args['quiz'] as QuizModel,
-              staff: args['staff'] as bool,
-              allResults: args['allResults'] as bool? ?? false,
-              currentUserId: args['currentUserId'] as String?,
+            child: AppReveal(
+              delay: _routeRevealDelay,
+              child: QuizResultsScreen(
+                classroomId: state.pathParameters['id']!,
+                quiz: args['quiz'] as QuizModel,
+                staff: args['staff'] as bool,
+                allResults: args['allResults'] as bool? ?? false,
+                currentUserId: args['currentUserId'] as String?,
+              ),
             ),
             transitionDuration: const Duration(milliseconds: 500),
             reverseTransitionDuration: const Duration(milliseconds: 250),
@@ -247,9 +255,12 @@ final routerProvider = Provider<GoRouter>(
           final args = state.extra as Map<String, dynamic>;
           return CustomTransitionPage(
             key: state.pageKey,
-            child: QuizPlayerScreen(
-              classroomId: state.pathParameters['id']!,
-              quiz: args['quiz'] as QuizModel,
+            child: AppReveal(
+              delay: _routeRevealDelay,
+              child: QuizPlayerScreen(
+                classroomId: state.pathParameters['id']!,
+                quiz: args['quiz'] as QuizModel,
+              ),
             ),
             transitionDuration: const Duration(milliseconds: 500),
             reverseTransitionDuration: const Duration(milliseconds: 250),
@@ -276,9 +287,12 @@ final routerProvider = Provider<GoRouter>(
           final args = state.extra as Map<String, dynamic>;
           return CustomTransitionPage(
             key: state.pageKey,
-            child: QuizIntegrityScreen(
-              classroomId: state.pathParameters['id']!,
-              quiz: args['quiz'] as QuizModel,
+            child: AppReveal(
+              delay: _routeRevealDelay,
+              child: QuizIntegrityScreen(
+                classroomId: state.pathParameters['id']!,
+                quiz: args['quiz'] as QuizModel,
+              ),
             ),
             transitionDuration: const Duration(milliseconds: 500),
             reverseTransitionDuration: const Duration(milliseconds: 250),
@@ -303,9 +317,12 @@ final routerProvider = Provider<GoRouter>(
         path: '/classrooms/:id/quizzes/new',
         pageBuilder: (_, state) => CustomTransitionPage(
           key: state.pageKey,
-          child: QuizEditorScreen(
-            classroomId: state.pathParameters['id']!,
-            role: (state.extra as Map?)?['role'] as String? ?? 'student',
+          child: AppReveal(
+            delay: _routeRevealDelay,
+            child: QuizEditorScreen(
+              classroomId: state.pathParameters['id']!,
+              role: (state.extra as Map?)?['role'] as String? ?? 'student',
+            ),
           ),
           transitionDuration: const Duration(milliseconds: 500),
           reverseTransitionDuration: const Duration(milliseconds: 250),
@@ -331,11 +348,14 @@ final routerProvider = Provider<GoRouter>(
           final extra = state.extra as Map?;
           return CustomTransitionPage(
             key: state.pageKey,
-            child: QuizEditorScreen(
-              classroomId: state.pathParameters['id']!,
-              role: extra?['role'] as String? ?? 'student',
-              existing: extra?['quiz'] as QuizModel?,
-              startNow: extra?['startNow'] == true,
+            child: AppReveal(
+              delay: _routeRevealDelay,
+              child: QuizEditorScreen(
+                classroomId: state.pathParameters['id']!,
+                role: extra?['role'] as String? ?? 'student',
+                existing: extra?['quiz'] as QuizModel?,
+                startNow: extra?['startNow'] == true,
+              ),
             ),
             transitionDuration: const Duration(milliseconds: 500),
             reverseTransitionDuration: const Duration(milliseconds: 250),
