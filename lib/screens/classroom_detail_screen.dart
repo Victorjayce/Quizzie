@@ -1346,121 +1346,121 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: GlassBorder(
-            borderRadius: BorderRadius.circular(12),
-            color: AppColor.glassSurface(context),
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColor.background(context),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  QuizzieAvatar(
-                    name: member.userName,
-                    imageUrl: member.pfpUrl,
-                    radius: 20,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              member.userName,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: AppColor.foreground(context),
+              borderRadius: BorderRadius.circular(12),
+              color: AppColor.glassSurface(context),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColor.background(context),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    QuizzieAvatar(
+                      name: member.userName,
+                      imageUrl: member.pfpUrl,
+                      radius: 20,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                member.userName,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColor.foreground(context),
+                                ),
                               ),
-                            ),
-                            if (isSelf) ...[
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColor.border(context),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  'You',
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColor.textSecondary(context),
+                              if (isSelf) ...[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColor.border(context),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Text(
+                                    'You',
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColor.textSecondary(context),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _formatRole(member.role),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColor.textSecondary(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (actions.isNotEmpty)
-                    PopupMenuButton<String>(
-                      icon: Icon(
-                        Icons.more_vert,
-                        color: AppColor.textSecondary(context),
-                      ),
-                      onSelected: (action) =>
-                          _confirmAction(context, member, action),
-                      itemBuilder: (context) {
-                        return actions.map((action) {
-                          String title =
-                              action[0].toUpperCase() + action.substring(1);
-                          IconData icon = Icons.circle;
-                          Color color = AppColor.foreground(context);
-
-                          if (action == 'promote') {
-                            title = 'Promote to Monitor';
-                            icon = Icons.arrow_upward_rounded;
-                            color = Colors.green;
-                          }
-                          if (action == 'demote') {
-                            title = 'Demote to Student';
-                            icon = Icons.arrow_downward_rounded;
-                            color = Colors.orange;
-                          }
-                          if (action == 'kick') {
-                            title = 'Kick from Classroom';
-                            icon = Icons.warning_amber_rounded;
-                            color = Colors.orange;
-                          }
-                          if (action == 'ban') {
-                            title = 'Ban Member';
-                            icon = Icons.block;
-                            color = Colors.red;
-                          }
-
-                          return PopupMenuItem(
-                            value: action,
-                            child: Row(
-                              children: [
-                                Icon(icon, size: 18, color: color),
-                                const SizedBox(width: 12),
-                                Text(title, style: TextStyle(color: color)),
                               ],
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _formatRole(member.role),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColor.textSecondary(context),
                             ),
-                          );
-                        }).toList();
-                      },
+                          ),
+                        ],
+                      ),
                     ),
-                ],
+                    if (actions.isNotEmpty)
+                      PopupMenuButton<String>(
+                        icon: Icon(
+                          Icons.more_vert,
+                          color: AppColor.textSecondary(context),
+                        ),
+                        onSelected: (action) =>
+                            _confirmAction(context, member, action),
+                        itemBuilder: (context) {
+                          return actions.map((action) {
+                            String title =
+                                action[0].toUpperCase() + action.substring(1);
+                            IconData icon = Icons.circle;
+                            Color color = AppColor.foreground(context);
+
+                            if (action == 'promote') {
+                              title = 'Promote to Monitor';
+                              icon = Icons.arrow_upward_rounded;
+                              color = Colors.green;
+                            }
+                            if (action == 'demote') {
+                              title = 'Demote to Student';
+                              icon = Icons.arrow_downward_rounded;
+                              color = Colors.orange;
+                            }
+                            if (action == 'kick') {
+                              title = 'Kick from Classroom';
+                              icon = Icons.warning_amber_rounded;
+                              color = Colors.orange;
+                            }
+                            if (action == 'ban') {
+                              title = 'Ban Member';
+                              icon = Icons.block;
+                              color = Colors.red;
+                            }
+
+                            return PopupMenuItem(
+                              value: action,
+                              child: Row(
+                                children: [
+                                  Icon(icon, size: 18, color: color),
+                                  const SizedBox(width: 12),
+                                  Text(title, style: TextStyle(color: color)),
+                                ],
+                              ),
+                            );
+                          }).toList();
+                        },
+                      ),
+                  ],
+                ),
               ),
-            ),
             ),
           );
         }),

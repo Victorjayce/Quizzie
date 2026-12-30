@@ -1,12 +1,14 @@
 import 'package:quizzie/core/widgets/app_button.dart';
 
 import '../core/widgets/app_field.dart';
+import '../core/widgets/app_reveal.dart';
 import '../core/widgets/glass_border.dart';
 
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../app/app_colors.dart';
 import '../core/widgets/quizzie_logo.dart';
@@ -22,12 +24,10 @@ class AuthScreen extends ConsumerStatefulWidget {
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
 }
 
-class _AuthScreenState extends ConsumerState<AuthScreen>
-    with SingleTickerProviderStateMixin {
+class _AuthScreenState extends ConsumerState<AuthScreen> {
   // Toggle State
   bool _isLogin = true;
   bool _togglePositionIsLogin = true;
-  bool _showFormContent = true;
 
   // Controllers
   final _loginEmail = TextEditingController();
@@ -43,29 +43,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   bool _showSignupPassword = false;
   String _role = 'Student';
 
-  // Animation Controllers
-  late AnimationController _entranceController;
-  late Animation<Offset> _entranceSlide;
-  late Animation<double> _entranceFade;
-
-  // Perfectly tuned durations
+  // Durations
   final Duration _resizeDuration = const Duration(milliseconds: 400);
   final Duration _toggleSlideDuration = const Duration(milliseconds: 300);
 
   @override
   void initState() {
     super.initState();
-    _setupEntranceAnimation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-
-      // 350ms delay for page transition to finish before sliding up
-      Future.delayed(const Duration(milliseconds: 350), () {
-        if (mounted) {
-          _entranceController.forward();
-        }
-      });
-
       final shouldShow = ref
           .read(authProvider.notifier)
           .consumeSignedOutNotification();
@@ -79,31 +65,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     });
   }
 
-  void _setupEntranceAnimation() {
-    _entranceController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-
-    _entranceSlide =
-        Tween<Offset>(begin: const Offset(0, 0.05), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _entranceController,
-            curve: Curves.easeOutCubic,
-          ),
-        );
-
-    _entranceFade = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _entranceController, curve: Curves.easeOut),
-    );
-  }
-
   void _toggleMode(bool isLogin) {
     if (_isLogin == isLogin) return;
 
     setState(() {
       _isLogin = isLogin;
-      _showFormContent = false;
     });
 
     Future.delayed(const Duration(milliseconds: 200), () {
@@ -111,16 +77,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
         setState(() {
           _togglePositionIsLogin = isLogin;
         });
-      }
-    });
-
-    Future.delayed(_resizeDuration, () {
-      if (mounted) {
-        setState(() {
-          _showFormContent = true;
-        });
-        _entranceController.reset();
-        _entranceController.forward();
       }
     });
   }
@@ -132,7 +88,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     _signupUserName.dispose();
     _signupEmail.dispose();
     _signupPassword.dispose();
-    _entranceController.dispose();
     super.dispose();
   }
 
@@ -140,9 +95,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     if (_loginFormKey.currentState?.validate() != true) return;
     FocusScope.of(context).unfocus();
 
-    await ref
+    final signedIn = await ref
         .read(authProvider.notifier)
         .login(email: _loginEmail.text.trim(), password: _loginPassword.text);
+    if (signedIn && mounted) context.push('/home');
   }
 
   Future<void> _submitSignup() async {
@@ -170,6 +126,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       minimumLoadingDuration: const Duration(milliseconds: 1500),
       clearErrorOnFailure: true,
     );
+    if (signedIn && mounted) {
+      context.push('/home');
+      return;
+    }
     if (!signedIn && mounted) {
       _showAccountCreatedNotification(
         'Account created successfully. Please sign in to continue.',
@@ -234,6 +194,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
 
   @override
   Widget build(BuildContext context) {
+    const revealDelay = Duration(milliseconds: 1000);
     final auth = ref.watch(authProvider);
     final colors = Theme.of(context).colorScheme;
 
@@ -249,163 +210,172 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // --- Header ---
-                  Row(
-                    children: [
-                      const QuizzieLogo(size: 48),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Quizzie',
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: AppColor.primary(context),
+                  AppReveal(
+                    delay: revealDelay,
+                    start: 0.05,
+                    child: Row(
+                      children: [
+                        Hero(
+                          tag: 'quizzie-logo',
+                          child: const QuizzieLogo(size: 48),
                         ),
-                      ),
-                      const Spacer(),
-                    ],
+                        const SizedBox(width: 12),
+                        Text(
+                          'Quizzie',
+                          style: TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
+                            color: AppColor.primary(context),
+                          ),
+                        ),
+                        const Spacer(),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    'Classroom, Quizzes & live assessments',
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: AppColor.textSecondary(context),
+                  AppReveal(
+                    delay: revealDelay,
+                    start: 0.15,
+                    child: Text(
+                      'Classroom, Quizzes & live assessments',
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: AppColor.textSecondary(context),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),
 
                   // --- Sliding Toggle Switch ---
-                  GlassBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    color: AppColor.primaryLight(context),
-                    child: Container(
-                    height: 52,
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: AppColor.primaryLight(context),
+                  AppReveal(
+                    delay: revealDelay,
+                    start: 0.25,
+                    child: GlassBorder(
                       borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Stack(
-                      children: [
-                        AnimatedAlign(
-                          alignment: _togglePositionIsLogin
-                              ? Alignment.centerLeft
-                              : Alignment.centerRight,
-                          duration: _toggleSlideDuration,
-                          curve: Curves.easeInOutCubic,
-                          child: FractionallySizedBox(
-                            widthFactor: 0.5,
-                            child: GlassBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              color: AppColor.glassSurface(context),
-                              child: Container(
-                              decoration: BoxDecoration(
-                                color: AppColor.cardBackground(context),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              ),
-                            ),
-                          ),
+                      color: AppColor.primaryLight(context),
+                      child: Container(
+                        height: 52,
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: AppColor.primaryLight(context),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        Row(
+                        child: Stack(
                           children: [
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () => _toggleMode(true),
-                                behavior: HitTestBehavior.opaque,
-                                child: Center(
-                                  child: AnimatedDefaultTextStyle(
-                                    duration: _toggleSlideDuration,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: _togglePositionIsLogin
-                                          ? AppColor.primary(context)
-                                          : AppColor.textSecondary(context),
+                            AnimatedAlign(
+                              alignment: _togglePositionIsLogin
+                                  ? Alignment.centerLeft
+                                  : Alignment.centerRight,
+                              duration: _toggleSlideDuration,
+                              curve: Curves.easeInOutCubic,
+                              child: FractionallySizedBox(
+                                widthFactor: 0.5,
+                                child: GlassBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  color: AppColor.glassSurface(context),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: AppColor.cardBackground(context),
+                                      borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child: const Text('Sign In'),
                                   ),
                                 ),
                               ),
                             ),
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () => _toggleMode(false),
-                                behavior: HitTestBehavior.opaque,
-                                child: Center(
-                                  child: AnimatedDefaultTextStyle(
-                                    duration: _toggleSlideDuration,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: !_togglePositionIsLogin
-                                          ? AppColor.primary(context)
-                                          : AppColor.textSecondary(context),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: () => _toggleMode(true),
+                                    behavior: HitTestBehavior.opaque,
+                                    child: Center(
+                                      child: AnimatedDefaultTextStyle(
+                                        duration: _toggleSlideDuration,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: _togglePositionIsLogin
+                                              ? AppColor.primary(context)
+                                              : AppColor.textSecondary(context),
+                                        ),
+                                        child: const Text('Sign In'),
+                                      ),
                                     ),
-                                    child: const Text('Create Account'),
                                   ),
                                 ),
-                              ),
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: () => _toggleMode(false),
+                                    behavior: HitTestBehavior.opaque,
+                                    child: Center(
+                                      child: AnimatedDefaultTextStyle(
+                                        duration: _toggleSlideDuration,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: !_togglePositionIsLogin
+                                              ? AppColor.primary(context)
+                                              : AppColor.textSecondary(context),
+                                        ),
+                                        child: const Text('Create Account'),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 32),
 
-                  // --- Animated Form Content ---
-                  FadeTransition(
-                    opacity: _entranceFade,
-                    child: SlideTransition(
-                      position: _entranceSlide,
-                      child: AnimatedSize(
-                        duration: _resizeDuration,
-                        curve: Curves.easeInOutCubic,
-                        alignment: Alignment.topCenter,
-                        clipBehavior: Clip.hardEdge,
-                        child: AnimatedOpacity(
-                          opacity: _showFormContent ? 1.0 : 0.0,
-                          duration: const Duration(milliseconds: 150),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 300),
-                            layoutBuilder: (currentChild, previousChildren) {
-                              return Stack(
-                                alignment: Alignment.topCenter,
-                                children: [
-                                  ?currentChild,
-                                  ...previousChildren.map(
-                                    (child) => Positioned.fill(
-                                      child: OverflowBox(
-                                        alignment: Alignment.topCenter,
-                                        minHeight: 0,
-                                        maxHeight: double.infinity,
-                                        child: child,
-                                      ),
-                                    ),
+                  // --- Form Content ---
+                  AppReveal(
+                    delay: revealDelay,
+                    start: 0.35,
+                    child: AnimatedSize(
+                      duration: _resizeDuration,
+                      curve: Curves.easeInOutCubic,
+                      alignment: Alignment.topCenter,
+                      clipBehavior: Clip.hardEdge,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        layoutBuilder: (currentChild, previousChildren) {
+                          return Stack(
+                            alignment: Alignment.topCenter,
+                            children: [
+                              ?currentChild,
+                              ...previousChildren.map(
+                                (child) => Positioned.fill(
+                                  child: OverflowBox(
+                                    alignment: Alignment.topCenter,
+                                    minHeight: 0,
+                                    maxHeight: double.infinity,
+                                    child: child,
                                   ),
-                                ],
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                        transitionBuilder:
+                            (Widget child, Animation<double> animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.05),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
                               );
                             },
-                            transitionBuilder:
-                                (Widget child, Animation<double> animation) {
-                                  return FadeTransition(
-                                    opacity: animation,
-                                    child: SlideTransition(
-                                      position: Tween<Offset>(
-                                        begin: const Offset(0, 0.05),
-                                        end: Offset.zero,
-                                      ).animate(animation),
-                                      child: child,
-                                    ),
-                                  );
-                                },
-                            child: _isLogin
-                                ? _buildLoginForm(auth)
-                                : _buildSignupForm(auth, colors),
-                          ),
-                        ),
+                        child: _isLogin
+                            ? _buildLoginForm(auth)
+                            : _buildSignupForm(auth, colors),
                       ),
                     ),
                   ),
@@ -580,7 +550,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     );
   }
 
-  // --- Reusable Button Elements ---
   ButtonStyle _buttonStyle() {
     return ElevatedButton.styleFrom(
       backgroundColor: AppColor.primary(context),
@@ -786,95 +755,97 @@ class _RoleTile extends StatelessWidget {
       onTap: onTap,
       child: GlassBorder(
         borderRadius: BorderRadius.circular(12),
-        color: selected ? AppColor.primaryLight(context) : AppColor.glassSurface(context),
+        color: selected
+            ? AppColor.primaryLight(context)
+            : AppColor.glassSurface(context),
         child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColor.primaryLight(context)
-              : AppColor.cardBackground(context),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: selected
-                    ? AppColor.primary(context)
-                    : AppColor.primaryLight(context),
-                borderRadius: BorderRadius.circular(12),
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColor.primaryLight(context)
+                : AppColor.cardBackground(context),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? AppColor.primary(context)
+                      : AppColor.primaryLight(context),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  color: selected ? Colors.white : AppColor.primary(context),
+                  size: 24,
+                ),
               ),
-              child: Icon(
-                icon,
-                color: selected ? Colors.white : AppColor.primary(context),
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColor.foreground(context),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColor.primaryLight(context),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          badge,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          title,
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppColor.primary(context),
+                            color: AppColor.foreground(context),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColor.textSecondary(context),
-                      height: 1.3,
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColor.primaryLight(context),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            badge,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: AppColor.primary(context),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColor.textSecondary(context),
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            selected
-                ? Icon(
-                    Icons.check_circle,
-                    color: AppColor.primary(context),
-                    size: 24,
-                  )
-                : GlassBorder(
-                    shape: BoxShape.circle,
-                    color: AppColor.glassSurface(context),
-                    child: const SizedBox.square(dimension: 24),
-                  ),
-          ],
-        ),
+              const SizedBox(width: 8),
+              selected
+                  ? Icon(
+                      Icons.check_circle,
+                      color: AppColor.primary(context),
+                      size: 24,
+                    )
+                  : GlassBorder(
+                      shape: BoxShape.circle,
+                      color: AppColor.glassSurface(context),
+                      child: const SizedBox.square(dimension: 24),
+                    ),
+            ],
+          ),
         ),
       ),
     );

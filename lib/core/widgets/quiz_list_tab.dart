@@ -2,6 +2,7 @@ import 'package:quizzie/core/widgets/app_button.dart';
 
 import 'glass_border.dart';
 import 'glass_button.dart';
+import 'quiz_skeleton.dart';
 import 'quizzie_bg.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -84,7 +85,7 @@ class _QuizListTabState extends ConsumerState<QuizListTab> {
     final classroomId = widget.classroomId;
     final quizzes = ref.watch(classroomQuizzesProvider(classroomId));
     return quizzes.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => QuizListSkeleton(showCreateButton: _canCreate),
       error: (e, _) => _message(
         context,
         'Could not load quizzes',

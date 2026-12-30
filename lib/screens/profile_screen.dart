@@ -283,6 +283,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     BuildContext context,
     WidgetRef ref,
   ) async {
+    var logoutRequested = false;
     await AppDialog.show<void>(
       context: context,
       title: 'Log Out',
@@ -296,10 +297,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
       confirmText: 'Log Out',
       onConfirm: () async {
-        await ref.read(authProvider.notifier).logout();
-        return;
+        logoutRequested = true;
+        try {
+          await ref.read(authProvider.notifier).logout();
+        } catch (error, stackTrace) {
+          FlutterError.reportError(
+            FlutterErrorDetails(
+              exception: error,
+              stack: stackTrace,
+              library: 'quizzie',
+              context: ErrorDescription('while logging out'),
+            ),
+          );
+        }
       },
     );
+    if (logoutRequested && context.mounted) {
+      context.go('/auth');
+    }
   }
 
   static Future<void> _editUsername(

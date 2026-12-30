@@ -91,11 +91,11 @@ class _AppNotificationBannerState extends State<AppNotificationBanner>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 250),
     );
     _controller.forward().then((_) {
       if (mounted && !_dismissing) {
-        _timer = Timer(Duration(seconds: 400), _dismiss);
+        _timer = Timer(Duration(seconds: 3), _dismiss);
       }
     });
   }

@@ -28,47 +28,19 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _entranceController;
-  late Animation<Offset> _slideAnimation;
-  late Animation<double> _fadeAnimation;
-
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       maybeResumeQuiz(context, ref);
     });
-
-    _entranceController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 450),
-    );
-    _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.025), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _entranceController,
-            curve: Curves.easeOutCubic,
-          ),
-        );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _entranceController, curve: Curves.easeOut),
-    );
-
-    _entranceController.forward();
-  }
-
-  @override
-  void dispose() {
-    _entranceController.dispose();
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    const revealDelay = Duration(milliseconds: 1000);
     final value = ref.watch(classroomsProvider);
     final user = ref.watch(authProvider).value;
     final isTutor = ref
@@ -83,162 +55,164 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       backgroundColor: AppColor.background(context),
       body: SafeArea(
         bottom: false,
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: SlideTransition(
-            position: _slideAnimation,
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverAppBar(
-                  floating: true,
-                  snap: true,
-                  backgroundColor: AppColor.background(context),
-                  elevation: 0,
-                  automaticallyImplyLeading: false,
-                  title: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const QuizzieLogo(size: 34),
-                      const SizedBox(width: 9),
-                      Text(
-                        'Quizzie',
-                        style: TextStyle(
-                          color: AppColor.foreground(context),
-                          fontSize: 23,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.8,
-                        ),
-                      ),
-                    ],
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverAppBar(
+              backgroundColor: AppColor.background(context),
+              elevation: 0,
+              automaticallyImplyLeading: false,
+              title: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Hero(tag: 'quizzie-logo', child: const QuizzieLogo(size: 34)),
+                  const SizedBox(width: 9),
+                  Text(
+                    'Quizzie',
+                    style: TextStyle(
+                      color: AppColor.foreground(context),
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.8,
+                    ),
                   ),
-                  actions: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: IconButton(
-                        tooltip: 'Open profile',
-                        onPressed: () => context.push('/profile'),
-                        icon: user == null
-                            ? Icon(
-                                Icons.person_outline_rounded,
-                                color: AppColor.primary(context),
-                              )
-                            : AppProfileAvatar(
-                                name: user.userName,
-                                imageUrl: user.pfpUrl,
-                                radius: 17,
+                ],
+              ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: IconButton(
+                    tooltip: 'Open profile',
+                    onPressed: () => context.push('/profile'),
+                    icon: user == null
+                        ? Icon(
+                            Icons.person_outline_rounded,
+                            color: AppColor.primary(context),
+                          )
+                        : AppProfileAvatar(
+                            name: user.userName,
+                            imageUrl: user.pfpUrl,
+                            radius: 17,
+                          ),
+                  ),
+                ),
+              ],
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppReveal(
+                      delay: revealDelay,
+                      start: 0.2,
+                      child: Row(
+                        children: [
+                          if (isTutor) ...[
+                            Expanded(
+                              child: _ActionPill(
+                                variation: QuizzieBgVariation.soft,
+                                icon: Icons.add_rounded,
+                                label: 'Create',
+                                onTap: () => _createClassroom(context, ref),
                               ),
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                          Expanded(
+                            child: _ActionPill(
+                              variation: QuizzieBgVariation.subtle,
+                              icon: Icons.search_rounded,
+                              label: 'Join',
+                              onTap: () => _findClassroom(context, ref),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    AppReveal(
+                      delay: revealDelay,
+                      start: 0.35,
+                      child: Row(
+                        children: [
+                          Text(
+                            'Classrooms',
+                            style: TextStyle(
+                              color: AppColor.foreground(context),
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.6,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppReveal(
-                          start: 0.15,
-                          child: Row(
-                            children: [
-                              if (isTutor) ...[
-                                Expanded(
-                                  child: _ActionPill(
-                                    variation: QuizzieBgVariation.soft,
-                                    icon: Icons.add_rounded,
-                                    label: 'Create',
-                                    onTap: () => _createClassroom(context, ref),
+              ),
+            ),
+
+            // --- Classroom List ---
+            value.when(
+              loading: () =>
+                  const SliverToBoxAdapter(child: HomeScreenSkeleton()),
+              error: (error, _) => SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: Text(
+                    'Error: $error',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColor.foreground(context)),
+                  ),
+                ),
+              ),
+              data: (items) {
+                if (items.isEmpty) {
+                  return SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _buildEmptyState(context, isTutor, ref),
+                  );
+                }
+                return SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(5, 0, 5, 100),
+                  sliver: _AnimatedClassroomSliverList(
+                    classrooms: items,
+                    itemBuilder: (context, room, animation, index) =>
+                        SizeTransition(
+                          sizeFactor: animation,
+                          child: FadeTransition(
+                            opacity: animation,
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: AppReveal(
+                                key: ValueKey(room.id),
+                                delay: revealDelay,
+                                start: 0.2 + (index < 4 ? index : 4) * 0.08,
+                                child: _ClassroomCard(
+                                  room: room,
+                                  hasUnread: room.hasUnread,
+                                  isOwner:
+                                      ref.read(authProvider).value?.id ==
+                                      room.ownerId,
+                                  onActionTap: () => _handleClassroomAction(
+                                    context,
+                                    ref,
+                                    room,
+                                    ref.read(authProvider).value?.id ==
+                                        room.ownerId,
                                   ),
                                 ),
-                                const SizedBox(width: 10),
-                              ],
-                              Expanded(
-                                child: _ActionPill(
-                                  variation: QuizzieBgVariation.subtle,
-                                  icon: Icons.search_rounded,
-                                  label: 'Join',
-                                  onTap: () => _findClassroom(context, ref),
-                                ),
                               ),
-                            ],
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 24),
-                        Row(
-                          children: [
-                            Text(
-                              'Classrooms',
-                              style: TextStyle(
-                                color: AppColor.foreground(context),
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.6,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
                   ),
-                ),
-
-                // --- Classroom List ---
-                value.when(
-                  loading: () =>
-                      const SliverToBoxAdapter(child: HomeScreenSkeleton()),
-                  error: (error, _) => SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: Text(
-                        'Error: $error',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColor.foreground(context)),
-                      ),
-                    ),
-                  ),
-                  data: (items) {
-                    if (items.isEmpty) {
-                      return SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: _buildEmptyState(context, isTutor, ref),
-                      );
-                    }
-                    return SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(5, 0, 5, 100),
-                      sliver: _AnimatedClassroomSliverList(
-                        classrooms: items,
-                        itemBuilder: (context, room, animation) =>
-                            SizeTransition(
-                              sizeFactor: animation,
-                              child: FadeTransition(
-                                opacity: animation,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(bottom: 16),
-                                  child: _ClassroomCard(
-                                    room: room,
-                                    hasUnread: room.hasUnread,
-                                    isOwner:
-                                        ref.read(authProvider).value?.id ==
-                                        room.ownerId,
-                                    onActionTap: () => _handleClassroomAction(
-                                      context,
-                                      ref,
-                                      room,
-                                      ref.read(authProvider).value?.id ==
-                                          room.ownerId,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                      ),
-                    );
-                  },
-                ),
-              ],
+                );
+              },
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -297,77 +271,80 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           borderRadius: BorderRadius.circular(24),
           color: AppColor.glassSurface(context),
           child: Container(
-          padding: const EdgeInsets.all(32),
-          decoration: BoxDecoration(
-            color: AppColor.cardBackground(context).withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColor.primaryLight(context),
-                  shape: BoxShape.circle,
+            padding: const EdgeInsets.all(32),
+            decoration: BoxDecoration(
+              color: AppColor.cardBackground(context).withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColor.primaryLight(context),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.meeting_room_outlined,
+                    size: 40,
+                    color: AppColor.primary(context),
+                  ),
                 ),
-                child: Icon(
-                  Icons.meeting_room_outlined,
-                  size: 40,
-                  color: AppColor.primary(context),
+                const SizedBox(height: 24),
+                Text(
+                  "You haven't joined any classrooms yet",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColor.foreground(context),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                "You haven't joined any classrooms yet",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColor.foreground(context),
+                const SizedBox(height: 12),
+                Text(
+                  'Enter a 6-character invite code from your teacher or institution to access announcements, materials, and live quizzes.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColor.textSecondary(context),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Enter a 6-character invite code from your teacher or institution to access announcements, materials, and live quizzes.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColor.textSecondary(context),
-                ),
-              ),
-              const SizedBox(height: 32),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: AppButton.filled(
-                  onPressed: () => _findClassroom(context, ref),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColor.primary(context),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                const SizedBox(height: 32),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: AppButton.filled(
+                    onPressed: () => _findClassroom(context, ref),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColor.primary(context),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    icon: const Icon(Icons.add_circle_outline),
+                    label: const Text(
+                      'Join a Classroom',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
-                  icon: const Icon(Icons.add_circle_outline),
-                  label: const Text(
-                    'Join a Classroom',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
                 ),
-              ),
-              if (isTutor) ...[
-                const SizedBox(height: 12),
-                AppButton.text(
-                  onPressed: () => _createClassroom(context, ref),
-                  child: Text(
-                    'Create a new classroom instead',
-                    style: TextStyle(color: AppColor.primary(context)),
+                if (isTutor) ...[
+                  const SizedBox(height: 12),
+                  AppButton.text(
+                    onPressed: () => _createClassroom(context, ref),
+                    child: Text(
+                      'Create a new classroom instead',
+                      style: TextStyle(color: AppColor.primary(context)),
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
-          ),
+            ),
           ),
         ),
       ),
@@ -461,167 +438,170 @@ class _ClassroomCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         color: AppColor.glassSurface(context),
         child: Container(
-        decoration: BoxDecoration(
-          color: AppColor.background(context),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(20),
-              ),
-              child: Stack(
-                children: [
-                  AspectRatio(
-                    aspectRatio: 16 / 7,
-                    child: Hero(
-                      tag: 'classroom_image_${room.id}',
-                      child: room.imageUrl != null
-                          ? Image.network(
-                              room.imageUrl!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) =>
-                                  _imageFallback(context),
-                            )
-                          : Image.asset(
-                              'lib/app/room.webp',
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) =>
-                                  _imageFallback(context),
-                            ),
+          decoration: BoxDecoration(
+            color: AppColor.background(context),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
+                child: Stack(
+                  children: [
+                    AspectRatio(
+                      aspectRatio: 16 / 7,
+                      child: Hero(
+                        tag: 'classroom_image_${room.id}',
+                        child: room.imageUrl != null
+                            ? Image.network(
+                                room.imageUrl!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) =>
+                                    _imageFallback(context),
+                              )
+                            : Image.asset(
+                                'lib/app/room.webp',
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) =>
+                                    _imageFallback(context),
+                              ),
+                      ),
                     ),
-                  ),
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            Colors.black.withValues(alpha: 0.9),
-                          ],
-                          stops: const [0.3, 1.0],
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Colors.black.withValues(alpha: 0.9),
+                            ],
+                            stops: const [0.3, 1.0],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (room.quizActivity != null ||
-                      hasUnread ||
-                      room.hasNewQuiz ||
-                      room.hasPendingRequests)
-                    Positioned(
-                      top: 5,
-                      right: 5,
-                      child: QuizzieBg(
-                        color: Colors.grey,
-                        opacity: 0.7,
-                        variation: QuizzieBgVariation.soft,
-                        mode: QuizzieBgMode.nodoodle,
-                        borderRadius: BorderRadius.circular(20),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 3,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF10B981),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            if (room.quizActivity != null) ...[
-                              const SizedBox(width: 6),
-                              Text(
-                                room.quizActivity!,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                    if (room.quizActivity != null ||
+                        hasUnread ||
+                        room.hasNewQuiz ||
+                        room.hasPendingRequests)
+                      Positioned(
+                        top: 5,
+                        right: 5,
+                        child: QuizzieBg(
+                          color: Colors.grey,
+                          opacity: 0.7,
+                          variation: QuizzieBgVariation.soft,
+                          mode: QuizzieBgMode.nodoodle,
+                          borderRadius: BorderRadius.circular(20),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: const BoxDecoration(
                                   color: Color(0xFF10B981),
+                                  shape: BoxShape.circle,
                                 ),
                               ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  Positioned(
-                    bottom: 12,
-                    left: 5,
-                    right: 5,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  room.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                              if (room.quizActivity != null) ...[
+                                const SizedBox(width: 6),
+                                Text(
+                                  room.quizActivity!,
                                   style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF10B981),
                                   ),
                                 ),
-                              ),
+                              ],
                             ],
                           ),
                         ),
-                        FloatingIconButton(
-                          size: 36,
-                          color: const Color(0xFF333333),
-                          iconColor: isOwner
-                              ? const Color(0xFFFF5252)
-                              : Colors.white,
-                          icon: isOwner
-                              ? Icons.delete_outline_rounded
-                              : Icons.logout_rounded,
-                          tooltip: isOwner
-                              ? 'Close classroom'
-                              : 'Leave classroom',
-                          onPressed: onActionTap,
-                        ),
-                      ],
+                      ),
+                    Positioned(
+                      bottom: 12,
+                      left: 5,
+                      right: 5,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    room.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          FloatingIconButton(
+                            size: 36,
+                            color: const Color(0xFF333333),
+                            iconColor: isOwner
+                                ? const Color(0xFFFF5252)
+                                : Colors.white,
+                            icon: isOwner
+                                ? Icons.delete_outline_rounded
+                                : Icons.logout_rounded,
+                            tooltip: isOwner
+                                ? 'Close classroom'
+                                : 'Leave classroom',
+                            onPressed: onActionTap,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            QuizzieBg(
-              variation: QuizzieBgVariation.subtle,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(20),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.people_outline_rounded,
-                    size: 20,
-                    color: AppColor.textSecondary(context),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${room.memberCount} Members',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
+              QuizzieBg(
+                variation: QuizzieBgVariation.subtle,
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(20),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.people_outline_rounded,
+                      size: 20,
                       color: AppColor.textSecondary(context),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 6),
+                    Text(
+                      '${room.memberCount} Members',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: AppColor.textSecondary(context),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );
@@ -645,7 +625,7 @@ class _AnimatedClassroomSliverList extends StatefulWidget {
   });
 
   final List<ClassroomModel> classrooms;
-  final Widget Function(BuildContext, ClassroomModel, Animation<double>)
+  final Widget Function(BuildContext, ClassroomModel, Animation<double>, int)
   itemBuilder;
 
   @override
@@ -697,7 +677,8 @@ class _AnimatedClassroomSliverListState
       final removed = _classrooms.removeAt(i);
       _listKey.currentState?.removeItem(
         i,
-        (context, animation) => widget.itemBuilder(context, removed, animation),
+        (context, animation) =>
+            widget.itemBuilder(context, removed, animation, i),
         duration: const Duration(milliseconds: 260),
       );
     }
@@ -713,7 +694,8 @@ class _AnimatedClassroomSliverListState
         final moved = _classrooms.removeAt(existing);
         _listKey.currentState?.removeItem(
           existing,
-          (context, animation) => widget.itemBuilder(context, moved, animation),
+          (context, animation) =>
+              widget.itemBuilder(context, moved, animation, existing),
           duration: const Duration(milliseconds: 180),
         );
       }
@@ -734,6 +716,6 @@ class _AnimatedClassroomSliverListState
     key: _listKey,
     initialItemCount: _classrooms.length,
     itemBuilder: (context, index, animation) =>
-        widget.itemBuilder(context, _classrooms[index], animation),
+        widget.itemBuilder(context, _classrooms[index], animation, index),
   );
 }

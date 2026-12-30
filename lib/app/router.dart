@@ -2,8 +2,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../data/models/user_profile.dart';
-import '../features/auth/auth_notifier.dart';
 import '../screens/classroom_detail_screen.dart';
 import '../screens/auth_screen.dart';
 import '../screens/classroom_settings_screen.dart';
@@ -21,50 +19,61 @@ import 'splash_screen.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
-final routerProvider = Provider<GoRouter>((ref) {
-  final authListenable = ValueNotifier<AsyncValue<UserProfileModel?>>(
-    ref.read(authProvider),
-  );
-  ref.listen<AsyncValue<UserProfileModel?>>(authProvider, (_, next) {
-    authListenable.value = next;
-  });
-  ref.onDispose(authListenable.dispose);
-
-  return GoRouter(
+final routerProvider = Provider<GoRouter>(
+  (_) => GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/',
-    refreshListenable: authListenable,
-    redirect: (context, state) {
-      final auth = authListenable.value;
-      final loc = state.matchedLocation;
-      final onAuthPage = loc == '/auth' || loc == '/login' || loc == '/signup';
-      final onSplash = loc == '/';
-
-      if (auth.isLoading && !auth.hasValue && !onAuthPage) {
-        return onSplash ? null : '/';
-      }
-
-      final user = auth.value;
-
-      if (user == null) {
-        return onAuthPage ? null : '/auth';
-      }
-
-      if (onSplash || onAuthPage) return '/home';
-      return null;
-    },
     routes: [
       GoRoute(
         path: '/',
-        pageBuilder: (_, _) => const NoTransitionPage(child: SplashScreen()),
+        pageBuilder: (_, state) =>
+            CupertinoPage(key: state.pageKey, child: const SplashScreen()),
       ),
       GoRoute(
         path: '/auth',
-        pageBuilder: (_, _) => const CupertinoPage(child: AuthScreen()),
+        pageBuilder: (_, state) => CustomTransitionPage(
+          key: state.pageKey,
+          child: const PopScope(canPop: false, child: AuthScreen()),
+          transitionDuration: const Duration(milliseconds: 1500),
+          reverseTransitionDuration: const Duration(milliseconds: 500),
+          transitionsBuilder: (context, animation, _, child) {
+            final progress = animation.drive(
+              CurveTween(curve: Curves.easeOutCubic),
+            );
+            return FadeTransition(
+              opacity: progress,
+              child: SlideTransition(
+                position: progress.drive(
+                  Tween(begin: const Offset(0.035, 0), end: Offset.zero),
+                ),
+                child: child,
+              ),
+            );
+          },
+        ),
       ),
       GoRoute(
         path: '/home',
-        pageBuilder: (_, _) => const CupertinoPage(child: HomeScreen()),
+        pageBuilder: (_, state) => CustomTransitionPage(
+          key: state.pageKey,
+          child: const PopScope(canPop: false, child: HomeScreen()),
+          transitionDuration: const Duration(milliseconds: 1500),
+          reverseTransitionDuration: const Duration(milliseconds: 500),
+          transitionsBuilder: (context, animation, _, child) {
+            final progress = animation.drive(
+              CurveTween(curve: Curves.easeOutCubic),
+            );
+            return FadeTransition(
+              opacity: progress,
+              child: SlideTransition(
+                position: progress.drive(
+                  Tween(begin: const Offset(0.035, 0), end: Offset.zero),
+                ),
+                child: child,
+              ),
+            );
+          },
+        ),
       ),
       GoRoute(
         path: '/classrooms/:id',
@@ -191,5 +200,5 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
     ],
-  );
-});
+  ),
+);
