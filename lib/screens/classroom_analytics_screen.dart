@@ -13,7 +13,6 @@ import 'package:quizzie/core/widgets/analytics_skeleton.dart';
 
 import '../app/app_colors.dart';
 import '../data/models/classroom_analytics.dart';
-import '../features/classrooms/analytics_mock_data_actions.dart';
 import '../features/classrooms/analytics_notifier.dart';
 
 class ClassroomAnalyticsScreen extends ConsumerStatefulWidget {
@@ -27,14 +26,16 @@ class ClassroomAnalyticsScreen extends ConsumerStatefulWidget {
 
 class _ClassroomAnalyticsScreenState
     extends ConsumerState<ClassroomAnalyticsScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _entranceController;
+  late final AnimationController _refreshController;
   late final Animation<Offset> _slideAnimation;
   late final Animation<double> _fadeAnimation;
 
   final _searchController = TextEditingController();
   String _searchQuery = '';
   _StudentSort _sortBy = _StudentSort.averageDesc;
+  bool _refreshing = false;
 
   @override
   void initState() {
@@ -43,6 +44,10 @@ class _ClassroomAnalyticsScreenState
     _entranceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
+    );
+    _refreshController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
     );
     _slideAnimation =
         Tween<Offset>(begin: const Offset(0, 0.05), end: Offset.zero).animate(
@@ -67,16 +72,32 @@ class _ClassroomAnalyticsScreenState
   @override
   void dispose() {
     _entranceController.dispose();
+    _refreshController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _refreshAnalytics() async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
+    _refreshController.repeat();
+    try {
+      await ref
+          .read(classroomAnalyticsProvider(widget.classroomId).notifier)
+          .refresh();
+    } finally {
+      if (mounted) {
+        _refreshController
+          ..stop()
+          ..reset();
+        setState(() => _refreshing = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final analytics = ref.watch(classroomAnalyticsProvider(widget.classroomId));
-    final notifier = ref.read(
-      classroomAnalyticsProvider(widget.classroomId).notifier,
-    );
 
     return Scaffold(
       backgroundColor: AppColor.background(context),
@@ -91,8 +112,8 @@ class _ClassroomAnalyticsScreenState
                 child: analytics.when(
                   loading: () => ClassroomAnalyticsSkeleton(),
                   error: (e, _) =>
-                      _ErrorState(error: e, onRetry: notifier.refresh),
-                  data: (data) => _buildBody(context, data, notifier),
+                      _ErrorState(error: e, onRetry: _refreshAnalytics),
+                  data: (data) => _buildBody(context, data, _refreshAnalytics),
                 ),
               ),
             ),
@@ -113,10 +134,15 @@ class _ClassroomAnalyticsScreenState
                       tooltip: 'Back',
                       onPressed: () => context.pop(),
                     ),
-                    FloatingIconButton(
-                      icon: Icons.refresh_rounded,
-                      tooltip: 'Refresh',
-                      onPressed: analytics.isLoading ? null : notifier.refresh,
+                    RotationTransition(
+                      turns: _refreshController,
+                      child: FloatingIconButton(
+                        icon: Icons.refresh_rounded,
+                        tooltip: 'Refresh',
+                        onPressed: analytics.isLoading || _refreshing
+                            ? null
+                            : _refreshAnalytics,
+                      ),
                     ),
                   ],
                 ),
@@ -131,7 +157,7 @@ class _ClassroomAnalyticsScreenState
   Widget _buildBody(
     BuildContext context,
     ClassroomAnalyticsModel data,
-    dynamic notifier,
+    Future<void> Function() onRefresh,
   ) {
     final students = _filteredStudents(data.students);
     final mean = _meanAccuracy(data.students);
@@ -141,7 +167,7 @@ class _ClassroomAnalyticsScreenState
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         CupertinoSliverRefreshControl(
-          onRefresh: notifier.refresh,
+          onRefresh: onRefresh,
           builder:
               (
                 context,
@@ -262,12 +288,6 @@ class _ClassroomAnalyticsScreenState
                   child: _HardQuestionCard(
                     rank: index + 1,
                     question: data.hardestQuestions[index],
-                    onEditTap: () => AnalyticsMockDataActions.editQuestion(
-                      context,
-                      ref,
-                      widget.classroomId,
-                      data.hardestQuestions[index],
-                    ),
                   ),
                 ),
                 childCount: data.hardestQuestions.length,
@@ -320,15 +340,7 @@ class _ClassroomAnalyticsScreenState
                 final student = students[index];
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: _StudentCard(
-                    student: student,
-                    onEditTap: () => AnalyticsMockDataActions.editStudent(
-                      context,
-                      ref,
-                      widget.classroomId,
-                      student,
-                    ),
-                  ),
+                  child: _StudentCard(student: student),
                 );
               }, childCount: students.length),
             ),
@@ -556,13 +568,8 @@ class _SectionHeader extends StatelessWidget {
 class _HardQuestionCard extends StatelessWidget {
   final int rank;
   final HardestQuestionModel question;
-  final VoidCallback onEditTap;
 
-  const _HardQuestionCard({
-    required this.rank,
-    required this.question,
-    required this.onEditTap,
-  });
+  const _HardQuestionCard({required this.rank, required this.question});
 
   @override
   Widget build(BuildContext context) {
@@ -726,12 +733,11 @@ class _HardQuestionCard extends StatelessWidget {
                 ),
               ),
 
-            // Footer (appeared in + edit)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-              child: Row(
-                children: [
-                  if (question.appearedInQuizIds.isNotEmpty) ...[
+            if (question.appearedInQuizIds.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                child: Row(
+                  children: [
                     Icon(
                       Icons.quiz_outlined,
                       size: 12,
@@ -747,22 +753,8 @@ class _HardQuestionCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const Spacer(),
-                  GestureDetector(
-                    onTap: onEditTap,
-                    behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Icon(
-                        Icons.edit_outlined,
-                        size: 16,
-                        color: AppColor.textSecondary(context),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -905,9 +897,8 @@ class _SearchSortBar extends StatelessWidget {
 
 class _StudentCard extends StatelessWidget {
   final StudentHistoryModel student;
-  final VoidCallback onEditTap;
 
-  const _StudentCard({required this.student, required this.onEditTap});
+  const _StudentCard({required this.student});
 
   @override
   Widget build(BuildContext context) {
@@ -929,33 +920,10 @@ class _StudentCard extends StatelessWidget {
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
           shape: const Border(),
           collapsedShape: const Border(),
-          leading: Stack(
-            children: [
-              QuizzieAvatar(
-                name: student.userName,
-                imageUrl: student.pfpUrl,
-                radius: 22,
-              ),
-              Positioned(
-                right: -4,
-                bottom: -4,
-                child: GestureDetector(
-                  onTap: onEditTap,
-                  child: GlassBorder(
-                    shape: BoxShape.circle,
-                    color: AppColor.glassSurface(context),
-                    child: Padding(
-                    padding: const EdgeInsets.all(3),
-                    child: Icon(
-                      Icons.edit_outlined,
-                      size: 10,
-                      color: AppColor.textSecondary(context),
-                    ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          leading: QuizzieAvatar(
+            name: student.userName,
+            imageUrl: student.pfpUrl,
+            radius: 22,
           ),
           title: Row(
             children: [
@@ -1024,7 +992,7 @@ class _StudentCard extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'No attempt details in this sample.',
+                    'No attempt details available.',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColor.textSecondary(context),

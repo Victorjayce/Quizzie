@@ -25,17 +25,6 @@ class ClassroomAnalyticsModel {
             .map((e) => HardestQuestionModel.fromJson(e as Map<String, dynamic>))
             .toList(),
       );
-
-  ClassroomAnalyticsModel copyWith({
-    List<StudentHistoryModel>? students,
-    List<HardestQuestionModel>? hardestQuestions,
-  }) => ClassroomAnalyticsModel(
-    classroomId: classroomId,
-    totalEndedQuizzes: totalEndedQuizzes,
-    totalActiveStudents: totalActiveStudents,
-    students: students ?? this.students,
-    hardestQuestions: hardestQuestions ?? this.hardestQuestions,
-  );
 }
 
 class StudentHistoryModel {
