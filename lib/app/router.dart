@@ -84,7 +84,7 @@ final routerProvider = Provider<GoRouter>(
           child: ClassroomDetailScreen(
             classroomId: state.pathParameters['id']!,
           ),
-          transitionDuration: const Duration(milliseconds: 500),
+          transitionDuration: const Duration(milliseconds: 200),
           reverseTransitionDuration: const Duration(milliseconds: 250),
           transitionsBuilder: (context, animation, _, child) {
             final progress = animation.drive(

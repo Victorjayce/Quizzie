@@ -18,6 +18,7 @@ import '../app/providers.dart';
 import '../core/widgets/announcement_card.dart';
 import '../core/widgets/app_dialog.dart';
 import '../core/widgets/app_notification.dart';
+import '../core/widgets/app_reveal.dart';
 import '../core/widgets/glass_border.dart';
 import '../core/widgets/quizzie_bg.dart';
 import '../core/widgets/glass_button.dart';
@@ -46,10 +47,6 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
     with TickerProviderStateMixin {
   static const double _kExpandedHeight = 240.0;
 
-  late AnimationController _entranceController;
-  late Animation<Offset> _slideAnimation;
-  late Animation<double> _fadeAnimation;
-  bool _isVisible = false;
   late TabController _tabController;
   final ValueNotifier<int> _announcementVisibilityTick = ValueNotifier(0);
   final GlobalKey<NestedScrollViewState> _nestedScrollKey =
@@ -78,28 +75,6 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
       _quizTabVisible = visible;
       setState(() {});
     });
-
-    _entranceController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 400),
-    );
-    _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.05), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _entranceController,
-            curve: Curves.easeOutCubic,
-          ),
-        );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _entranceController, curve: Curves.easeOut),
-    );
-
-    Future.delayed(const Duration(milliseconds: 350), () {
-      if (mounted) {
-        setState(() => _isVisible = true);
-        _entranceController.forward();
-      }
-    });
   }
 
   Future<void> _markQuizzesViewed() async {
@@ -116,7 +91,6 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
   @override
   void dispose() {
     _tabController.dispose();
-    _entranceController.dispose();
     _announcementVisibilityTick.dispose();
     super.dispose();
   }
@@ -301,197 +275,167 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
       extendBody: true,
       body: Stack(
         children: [
-          AnimatedOpacity(
-            opacity: _isVisible ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 150),
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: SlideTransition(
-                position: _slideAnimation,
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: _handleScroll,
-                  child: NestedScrollView(
-                    key: _nestedScrollKey,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    headerSliverBuilder: (context, innerBoxIsScrolled) {
-                      return [
-                        SliverAppBar(
-                          expandedHeight: _kExpandedHeight,
-                          floating: false,
-                          pinned: true,
-                          backgroundColor: innerBoxIsScrolled
-                              ? Colors.black.withValues(alpha: 0.6)
-                              : Colors.transparent,
-                          elevation: 0,
-                          scrolledUnderElevation: 0,
-                          surfaceTintColor: Colors.transparent,
-                          leading: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: FloatingIconButton(
-                              icon: Icons.arrow_back_rounded,
-                              tooltip: 'Back',
-                              color: const Color(0xFF333333),
-                              iconColor: Colors.white,
-                              onPressed: () => context.pop(),
+          NotificationListener<ScrollNotification>(
+            onNotification: _handleScroll,
+            child: NestedScrollView(
+              key: _nestedScrollKey,
+              physics: const AlwaysScrollableScrollPhysics(),
+              headerSliverBuilder: (context, innerBoxIsScrolled) {
+                return [
+                  SliverAppBar(
+                    expandedHeight: _kExpandedHeight,
+                    floating: false,
+                    pinned: true,
+                    backgroundColor: innerBoxIsScrolled
+                        ? Colors.black.withValues(alpha: 0.6)
+                        : Colors.transparent,
+                    elevation: 0,
+                    scrolledUnderElevation: 0,
+                    surfaceTintColor: Colors.transparent,
+                    leading: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: FloatingIconButton(
+                        icon: Icons.arrow_back_rounded,
+                        tooltip: 'Back',
+                        color: const Color(0xFF333333),
+                        iconColor: Colors.white,
+                        onPressed: () => context.pop(),
+                      ),
+                    ),
+                    actions: [
+                      if (canShowSettings)
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: FloatingIconButton(
+                            icon: Icons.settings_outlined,
+                            tooltip: 'Classroom settings',
+                            color: const Color(0xFF333333),
+                            iconColor: Colors.white,
+                            onPressed: () => context.push(
+                              '/classrooms/${classroom!.id}/settings',
                             ),
                           ),
-                          actions: [
-                            if (canShowSettings)
-                              Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: FloatingIconButton(
-                                  icon: Icons.settings_outlined,
-                                  tooltip: 'Classroom settings',
-                                  color: const Color(0xFF333333),
-                                  iconColor: Colors.white,
-                                  onPressed: () => context.push(
-                                    '/classrooms/${classroom!.id}/settings',
+                        ),
+                    ],
+                    flexibleSpace: FlexibleSpaceBar(
+                      background: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Hero(
+                            tag: 'classroom_image_${classroom!.id}',
+                            child: classroom.imageUrl != null
+                                ? Image.network(
+                                    classroom.imageUrl!,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) =>
+                                        _imageFallback(context),
+                                  )
+                                : Image.asset(
+                                    'lib/app/room.webp',
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) =>
+                                        _imageFallback(context),
                                   ),
-                                ),
+                          ),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.transparent,
+                                  Colors.black.withValues(alpha: 0.85),
+                                ],
+                                stops: const [0.4, 1.0],
                               ),
-                          ],
-                          flexibleSpace: FlexibleSpaceBar(
-                            background: Stack(
-                              fit: StackFit.expand,
+                            ),
+                          ),
+                          Positioned(
+                            bottom: 16,
+                            left: 16,
+                            right: 16,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Hero(
-                                  tag: 'classroom_image_${classroom!.id}',
-                                  child: classroom.imageUrl != null
-                                      ? Image.network(
-                                          classroom.imageUrl!,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, _, _) =>
-                                              _imageFallback(context),
-                                        )
-                                      : Image.asset(
-                                          'lib/app/room.webp',
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, _, _) =>
-                                              _imageFallback(context),
-                                        ),
-                                ),
-                                DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Colors.transparent,
-                                        Colors.black.withValues(alpha: 0.85),
-                                      ],
-                                      stops: const [0.4, 1.0],
+                                QuizzieBg(
+                                  color: AppColor.primary(context),
+                                  variant: true,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Text(
+                                    classroom.joinCode ?? 'No Code',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 1.2,
                                     ),
                                   ),
                                 ),
-                                Positioned(
-                                  bottom: 16,
-                                  left: 16,
-                                  right: 16,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      QuizzieBg(
-                                        color: AppColor.primary(context),
-                                        variant: true,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 6,
-                                        ),
-                                        borderRadius: BorderRadius.circular(12),
-                                        child: Text(
-                                          classroom.joinCode ?? 'No Code',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                            letterSpacing: 1.2,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        classroom.name,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 24,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ],
+                                const SizedBox(height: 8),
+                                Text(
+                                  classroom.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        ),
-                        SliverToBoxAdapter(
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Transform.translate(
-                                offset: const Offset(0, -12),
-                                child: Container(
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: AppColor.cardBackground(context),
-                                    borderRadius: const BorderRadius.vertical(
-                                      top: Radius.circular(24),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                        ],
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: AppReveal(
+                      delay: const Duration(milliseconds: 200),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Transform.translate(
+                            offset: const Offset(0, -12),
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColor.cardBackground(context),
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(24),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
                                     children: [
-                                      Row(
-                                        children: [
-                                          QuizzieAvatar(
-                                            name: classroom.ownerName,
-                                            imageUrl: ownerPfpUrl,
-                                            radius: 16,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                'Tutor',
-                                                style: TextStyle(
-                                                  fontSize: 10,
-                                                  color: AppColor.textSecondary(
-                                                    context,
-                                                  ),
-                                                ),
-                                              ),
-                                              Text(
-                                                classroom.ownerName,
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: AppColor.foreground(
-                                                    context,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
+                                      QuizzieAvatar(
+                                        name: classroom.ownerName,
+                                        imageUrl: ownerPfpUrl,
+                                        radius: 16,
                                       ),
-                                      Row(
+                                      const SizedBox(width: 8),
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
-                                          Icon(
-                                            Icons.people_outline,
-                                            size: 18,
-                                            color: AppColor.textSecondary(
-                                              context,
+                                          Text(
+                                            'Tutor',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: AppColor.textSecondary(
+                                                context,
+                                              ),
                                             ),
                                           ),
-                                          const SizedBox(width: 4),
                                           Text(
-                                            '${classroom.memberCount} Members',
+                                            classroom.ownerName,
                                             style: TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w600,
@@ -504,47 +448,69 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                                       ),
                                     ],
                                   ),
-                                ),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.people_outline,
+                                        size: 18,
+                                        color: AppColor.textSecondary(context),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '${classroom.memberCount} Members',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColor.foreground(context),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                              Positioned(
-                                left: 0,
-                                right: 0,
-                                bottom: 0,
-                                height: 12,
-                                child: ColoredBox(
-                                  color: AppColor.cardBackground(context),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ];
-                    },
-                    body: TabBarView(
-                      controller: _tabController,
-                      children: [
-                        _buildAnnouncementsTab(
-                          context,
-                          isGlobalTutor,
-                          isGlobalTutor || normalizedMyRole == 'monitor',
-                          currentUserId,
-                          members,
-                          hasUnread,
-                        ),
-                        QuizListTab(classroomId: classroom.id, role: myRole),
-                        _buildPracticeDocsTab(context),
-                        _buildMembersTab(
-                          context,
-                          members,
-                          currentUserId,
-                          myRole,
-                          isGlobalTutor,
-                          pendingRequests,
-                          joinRequestsState.isLoading,
-                        ),
-                      ],
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            height: 12,
+                            child: ColoredBox(
+                              color: AppColor.cardBackground(context),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
+                ];
+              },
+              body: AppReveal(
+                delay: const Duration(milliseconds: 200),
+                start: 0.25,
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildAnnouncementsTab(
+                      context,
+                      isGlobalTutor,
+                      isGlobalTutor || normalizedMyRole == 'monitor',
+                      currentUserId,
+                      members,
+                      hasUnread,
+                    ),
+                    QuizListTab(classroomId: classroom.id, role: myRole),
+                    _buildPracticeDocsTab(context),
+                    _buildMembersTab(
+                      context,
+                      members,
+                      currentUserId,
+                      myRole,
+                      isGlobalTutor,
+                      pendingRequests,
+                      joinRequestsState.isLoading,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -590,49 +556,53 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
                     padding: const EdgeInsets.only(left: 24, bottom: 24),
                     child: Align(
                       alignment: Alignment.bottomLeft,
-                      child: GlassBorder(
-                        borderRadius: BorderRadius.circular(32),
-                        color: AppColor.glassSurface(context),
-                        child: Container(
-                          height: 64,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          decoration: BoxDecoration(
-                            color: AppColor.cardBackground(context),
-                            borderRadius: BorderRadius.circular(32),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _ClassroomNavItem(
-                                icon: Icons.forum_outlined,
-                                activeIcon: Icons.forum_rounded,
-                                label: 'Posts',
-                                isActive: activeTab == 0,
-                                onTap: () => _tabController.animateTo(0),
-                              ),
-                              _ClassroomNavItem(
-                                icon: Icons.quiz_outlined,
-                                activeIcon: Icons.quiz_rounded,
-                                label: 'Quizzes',
-                                isActive: activeTab == 1,
-                                onTap: () => _tabController.animateTo(1),
-                              ),
-                              _ClassroomNavItem(
-                                icon: Icons.folder_open_outlined,
-                                activeIcon: Icons.folder_open_rounded,
-                                label: 'Docs',
-                                isActive: activeTab == 2,
-                                onTap: () => _tabController.animateTo(2),
-                              ),
-                              _ClassroomNavItem(
-                                icon: Icons.people_outline,
-                                activeIcon: Icons.people_rounded,
-                                label: 'Members',
-                                isActive: activeTab == 3,
-                                hasBadge: showJoinRequestsBadge,
-                                onTap: () => _tabController.animateTo(3),
-                              ),
-                            ],
+                      child: AppReveal(
+                        delay: const Duration(milliseconds: 200),
+                        start: 0.5,
+                        child: GlassBorder(
+                          borderRadius: BorderRadius.circular(32),
+                          color: AppColor.glassSurface(context),
+                          child: Container(
+                            height: 64,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            decoration: BoxDecoration(
+                              color: AppColor.cardBackground(context),
+                              borderRadius: BorderRadius.circular(32),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _ClassroomNavItem(
+                                  icon: Icons.forum_outlined,
+                                  activeIcon: Icons.forum_rounded,
+                                  label: 'Posts',
+                                  isActive: activeTab == 0,
+                                  onTap: () => _tabController.animateTo(0),
+                                ),
+                                _ClassroomNavItem(
+                                  icon: Icons.quiz_outlined,
+                                  activeIcon: Icons.quiz_rounded,
+                                  label: 'Quizzes',
+                                  isActive: activeTab == 1,
+                                  onTap: () => _tabController.animateTo(1),
+                                ),
+                                _ClassroomNavItem(
+                                  icon: Icons.folder_open_outlined,
+                                  activeIcon: Icons.folder_open_rounded,
+                                  label: 'Docs',
+                                  isActive: activeTab == 2,
+                                  onTap: () => _tabController.animateTo(2),
+                                ),
+                                _ClassroomNavItem(
+                                  icon: Icons.people_outline,
+                                  activeIcon: Icons.people_rounded,
+                                  label: 'Members',
+                                  isActive: activeTab == 3,
+                                  hasBadge: showJoinRequestsBadge,
+                                  onTap: () => _tabController.animateTo(3),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -815,12 +785,16 @@ class _ClassroomDetailScreenState extends ConsumerState<ClassroomDetailScreen>
               child: AnimatedOpacity(
                 opacity: _isBottomNavVisible ? 1 : 0,
                 duration: const Duration(milliseconds: 250),
-                child: GlassFab(
-                  onPressed: () => _showCreateAnnouncementSheet(context, ref),
-                  backgroundColor: AppColor.primary(context),
-                  foregroundColor: Colors.white,
-                  tooltip: 'New Post',
-                  icon: Icons.campaign_rounded,
+                child: AppReveal(
+                  delay: const Duration(milliseconds: 200),
+                  start: 0.75,
+                  child: GlassFab(
+                    onPressed: () => _showCreateAnnouncementSheet(context, ref),
+                    backgroundColor: AppColor.primary(context),
+                    foregroundColor: Colors.white,
+                    tooltip: 'New Post',
+                    icon: Icons.campaign_rounded,
+                  ),
                 ),
               ),
             ),
